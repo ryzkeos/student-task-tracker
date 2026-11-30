@@ -1,0 +1,102 @@
+@page "/subjects"
+@model SubjectListModel
+@{
+    ViewData["Title"] = "Subjects";
+    var admin = User.IsAdmin();
+}
+
+<div class="page_stack">
+    <ui-page-head title="Subjects" subtitle="@(Model.CanEnroll ? "Pick the subjects you take this term." : "Subjects and class lists by term.")">
+        @if (admin)
+        {
+            <ui-button href="/subjects/edit" variant="primary" icon="plus" short-label="Add">Add Subject</ui-button>
+        }
+    </ui-page-head>
+
+    <form method="get" class="filter_bar" role="search">
+        <div class="filter_top">
+            <div class="filter_search">
+                <ui-field asp-for="Filter.Q" label="Search Subjects" type="search" />
+            </div>
+            <button type="button" class="btn btn_secondary btn_icon" data-toggle-panel="filter_panel" aria-expanded="@(Model.HasFilters ? "true" : "false")" aria-controls="filter_panel" aria-label="Filters" title="Filters">
+                <ui-icon name="filter"></ui-icon>
+            </button>
+        </div>
+        <div class="filter_panel" id="filter_panel" hidden="@(!Model.HasFilters)">
+            <div class="field_row">
+                <ui-field asp-for="Filter.TermId" label="Term" items="Model.TermOptions" />
+            </div>
+            <ui-row justify="evenly">
+                <ui-button href="/subjects" variant="secondary" icon="x">Clear</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Apply</ui-button>
+            </ui-row>
+        </div>
+    </form>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <section class="card">
+            <ui-empty-state icon="@(Model.HasFilters ? "search" : "book")" title="No Subjects Found" body="@(Model.HasFilters ? "Change or clear the filters to see more subjects." : "No subjects are set up for this term yet.")">
+                @if (admin)
+                {
+                    <ui-button href="/subjects/edit" variant="primary" icon="plus">Add Subject</ui-button>
+                }
+            </ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <ui-table-wrapper label="Subjects">
+            <table class="data_table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Teacher</th>
+                        <th data-align="center" scope="col">Units</th>
+                        <th scope="col">Meetings</th>
+                        <th data-align="center" scope="col">Students</th>
+                        <th data-align="center" scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="cell_truncate" title="@row.Subject.Code @row.Subject.Name">
+                                <span class="subject_tag"><span class="subject_dot" style="--dot:@row.Subject.Color"></span><span>@row.Subject.Code @row.Subject.Name</span></span>
+                            </td>
+                            <td class="cell_truncate">@(row.Subject.Teacher?.FullName ?? "Not Assigned")</td>
+                            <td data-align="center">@row.Subject.Units</td>
+                            <td class="cell_truncate">@Model.MeetingSummary(row.Subject)</td>
+                            <td data-align="center">@row.StudentCount</td>
+                            <td data-align="center">
+                                <ui-row justify="evenly">
+                                    @if (Model.CanEnroll)
+                                    {
+                                        <form method="post" asp-page-handler="@(row.IsEnrolled ? "Drop" : "Enroll")" asp-route-id="@row.Subject.Id" class="inline_form">
+                                            @if (row.IsEnrolled)
+                                            {
+                                                <ui-button type="submit" variant="secondary" icon="x" data-confirm="Drop this subject?" data-confirm-action="Drop Subject">Drop</ui-button>
+                                            }
+                                            else
+                                            {
+                                                <ui-button type="submit" variant="primary" icon="plus">Enroll</ui-button>
+                                            }
+                                        </form>
+                                    }
+                                    @if (admin)
+                                    {
+                                        <ui-button href="/subjects/edit/@row.Subject.Id" variant="ghost" icon="edit" icon-only="true">Edit Subject</ui-button>
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@row.Subject.Id" class="inline_form">
+                                            <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this subject? Enrollments and schedules are removed too." data-confirm-action="Delete Subject">Delete Subject</ui-button>
+                                        </form>
+                                    }
+                                </ui-row>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ui-table-wrapper>
+    }
+</div>

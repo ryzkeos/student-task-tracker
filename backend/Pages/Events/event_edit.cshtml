@@ -1,0 +1,28 @@
+@page "/events/edit/{id:int?}"
+@model EventEditModel
+@{
+    var editing = Model.EventId is not null;
+    ViewData["Title"] = editing ? "Edit Event" : "Add Event";
+}
+
+<div class="page_stack">
+    <ui-page-head title="@(editing ? "Edit Event" : "Add Event")" subtitle="Share an event with every user.">
+        <ui-button href="/events" variant="secondary" icon="back">Back</ui-button>
+    </ui-page-head>
+
+    <section class="card" aria-label="Event details">
+        <form method="post">
+            <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
+            <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="3" max-length="1000" />
+            <div class="field_row">
+                <ui-date-time-field asp-for="Input.StartLocal" label="Start" required="true" default-time="09:00" />
+                <ui-date-time-field asp-for="Input.EndLocal" label="End" default-time="10:00" />
+                <ui-field asp-for="Input.Location" label="Location" max-length="120" />
+            </div>
+            <ui-row justify="evenly">
+                <ui-button href="/events" variant="secondary" icon="x">Cancel</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Save Event</ui-button>
+            </ui-row>
+        </form>
+    </section>
+</div>

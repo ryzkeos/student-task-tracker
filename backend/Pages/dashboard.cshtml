@@ -1,0 +1,125 @@
+@page "/"
+@model DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Dashboard" subtitle="@Model.Greeting">
+        <ui-button href="/tasks/edit" variant="primary" icon="plus" short-label="Add">Add Task</ui-button>
+    </ui-page-head>
+
+    <ui-row justify="evenly" wrap="true" class="stat_row">
+        <div class="stat_card"><span class="stat_label">Total Tasks</span><span class="stat_value">@Model.Summary.Total</span></div>
+        <div class="stat_card"><span class="stat_label">To Do</span><span class="stat_value">@Model.Summary.Todo</span></div>
+        <div class="stat_card"><span class="stat_label">In Progress</span><span class="stat_value">@Model.Summary.InProgress</span></div>
+        <div class="stat_card"><span class="stat_label">Done</span><span class="stat_value">@Model.Summary.Done</span></div>
+        <div class="stat_card stat_error"><span class="stat_label">Overdue</span><span class="stat_value">@Model.Summary.Overdue</span></div>
+        <div class="stat_card"><span class="stat_label">Due Today</span><span class="stat_value">@Model.Summary.DueToday</span></div>
+    </ui-row>
+
+    <section class="card" aria-label="Progress">
+        <ui-section-head title="Completion"><span>@Model.Summary.CompletionPercent%</span></ui-section-head>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.Summary.CompletionPercent" aria-label="Completion">
+            <span class="progress_bar" style="--value:@(Model.Summary.CompletionPercent)%"></span>
+        </div>
+        <p class="stat_label">@Model.Summary.DueThisWeek due in the next 7 days</p>
+    </section>
+
+    @if (Model.StaffStats.Count > 0)
+    {
+        <ui-row justify="evenly" wrap="true" class="stat_row">
+            @foreach (var stat in Model.StaffStats)
+            {
+                <div class="stat_card"><span class="stat_label">@stat.Label</span><span class="stat_value">@stat.Value</span></div>
+            }
+        </ui-row>
+    }
+
+    <ui-row justify="evenly" wrap="true" class="card_row">
+        <section class="card" aria-label="Due soon">
+            <ui-section-head title="Due Soon"><a href="/tasks">View All</a></ui-section-head>
+            @if (Model.DueSoon.Count == 0)
+            {
+                <ui-empty-state icon="check_circle" title="Nothing Due Soon" body="You have no open tasks coming up."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var task in Model.DueSoon)
+                    {
+                        <a class="line_item line_item_link" href="/tasks/edit/@task.Id" title="@task.Title">
+                            <span class="line_item_text">@task.Title</span>
+                            <span class="line_item_meta">@Clock.DateTimeText(task.DueAtUtc)</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="card" aria-label="Overdue">
+            <ui-section-head title="Overdue"><ui-chip kind="@(Model.Overdue.Count > 0 ? "error" : "success")" icon="@(Model.Overdue.Count > 0 ? "alert" : "check")">@(Model.Overdue.Count > 0 ? $"{Model.Summary.Overdue} Late" : "On Track")</ui-chip></ui-section-head>
+            @if (Model.Overdue.Count == 0)
+            {
+                <ui-empty-state icon="check_circle" title="No Late Tasks" body="Every open task is still on time."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var task in Model.Overdue)
+                    {
+                        <a class="line_item line_item_link" href="/tasks/edit/@task.Id" title="@task.Title">
+                            <span class="line_item_text">@task.Title</span>
+                            <span class="line_item_meta">@Clock.DateTimeText(task.DueAtUtc)</span>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+    </ui-row>
+
+    <ui-row justify="evenly" wrap="true" class="card_row">
+        <section class="card" aria-label="Classes today">
+            <ui-section-head title="Classes Today"><a href="/schedule">Full Schedule</a></ui-section-head>
+            @if (Model.TodayClasses.Count == 0)
+            {
+                <ui-empty-state icon="clock" title="No Classes Today" body="Your schedule is clear for today."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var meeting in Model.TodayClasses)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text subject_tag">
+                                <span class="subject_dot" style="--dot:@meeting.Subject!.Color"></span>
+                                <span>@meeting.Subject.Code</span>
+                            </span>
+                            <span class="line_item_meta">@Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)@(string.IsNullOrEmpty(meeting.Room) ? "" : $" in {meeting.Room}")</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="card" aria-label="Upcoming events">
+            <ui-section-head title="Upcoming Events"><a href="/events">All Events</a></ui-section-head>
+            @if (Model.Events.Count == 0)
+            {
+                <ui-empty-state icon="calendar" title="No Events Yet" body="School events will show here."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var item in Model.Events)
+                    {
+                        <div class="line_item" title="@item.Title">
+                            <span class="line_item_text">@item.Title</span>
+                            <span class="line_item_meta">@Clock.DateTimeText(item.StartsAtUtc)</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </ui-row>
+</div>

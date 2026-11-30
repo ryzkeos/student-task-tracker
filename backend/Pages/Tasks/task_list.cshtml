@@ -1,0 +1,127 @@
+@page "/tasks"
+@model TaskListModel
+@{
+    ViewData["Title"] = "Tasks";
+    var now = Clock.NowUtc;
+}
+
+<div class="page_stack">
+    <ui-page-head title="Tasks" subtitle="All your school tasks in one place.">
+        <ui-button href="/tasks/edit" variant="primary" icon="plus" short-label="Add">Add Task</ui-button>
+    </ui-page-head>
+
+    <form method="get" class="filter_bar" role="search">
+        <div class="filter_top">
+            <div class="filter_search">
+                <ui-field asp-for="Filter.Q" label="Search Tasks" type="search" />
+            </div>
+            <button type="button" class="btn btn_secondary btn_icon" data-toggle-panel="filter_panel" aria-expanded="@(Model.HasFilters ? "true" : "false")" aria-controls="filter_panel" aria-label="Filters" title="Filters">
+                <ui-icon name="filter"></ui-icon>
+            </button>
+        </div>
+        <div class="filter_panel" id="filter_panel" hidden="@(!Model.HasFilters)">
+            <div class="field_row">
+                <ui-field asp-for="Filter.Status" label="Status" items="Model.StatusOptions" />
+                <ui-field asp-for="Filter.SubjectId" label="Subject" items="Model.SubjectOptions" />
+                <ui-field asp-for="Filter.Type" label="Type" items="Model.TypeOptions" />
+                <ui-field asp-for="Filter.Sort" label="Sort By" items="Model.SortOptions" />
+            </div>
+            <ui-row justify="evenly">
+                <ui-button href="/tasks" variant="secondary" icon="x">Clear</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Apply</ui-button>
+            </ui-row>
+        </div>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <section class="card">
+            @if (Model.HasFilters)
+            {
+                <ui-empty-state icon="search" title="No Matching Tasks" body="Change or clear the filters to see more tasks.">
+                    <ui-button href="/tasks" variant="secondary" icon="x">Clear Filters</ui-button>
+                </ui-empty-state>
+            }
+            else
+            {
+                <ui-empty-state icon="tasks" title="No Tasks Yet" body="Add your first task to start tracking.">
+                    <ui-button href="/tasks/edit" variant="primary" icon="plus">Add Task</ui-button>
+                </ui-empty-state>
+            }
+        </section>
+    }
+    else
+    {
+        <ui-table-wrapper label="Tasks">
+            <table class="data_table">
+                <thead>
+                    <tr>
+                        <th data-align="center" scope="col">Done</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Subject</th>
+                        <th data-align="center" scope="col">Type</th>
+                        <th data-align="center" scope="col">Priority</th>
+                        <th data-align="center" scope="col">Status</th>
+                        <th data-align="center" scope="col">Due</th>
+                        <th data-align="center" scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model.Items)
+                    {
+                        var late = task.Status != WorkStatus.Done && task.DueAtUtc < now;
+                        var done = task.Status == WorkStatus.Done;
+                        <tr>
+                            <td data-align="center">
+                                <form method="post" asp-page-handler="SetStatus" asp-route-id="@task.Id" class="inline_form">
+                                    <input type="hidden" name="status" value="@(done ? "Todo" : "Done")" />
+                                    <ui-button type="submit" variant="ghost" icon="@(done ? "check_circle" : "circle")" icon-only="true">@(done ? "Mark As To Do" : "Mark As Done")</ui-button>
+                                </form>
+                            </td>
+                            <td class="cell_truncate" title="@task.Title"><a href="/tasks/edit/@task.Id">@task.Title</a></td>
+                            <td class="cell_truncate">
+                                @if (task.Subject is not null)
+                                {
+                                    <span class="subject_tag"><span class="subject_dot" style="--dot:@task.Subject.Color"></span><span>@task.Subject.Code</span></span>
+                                }
+                                else
+                                {
+                                    <span>None</span>
+                                }
+                            </td>
+                            <td data-align="center">@SelectOptions.Humanize(task.Type.ToString())</td>
+                            <td data-align="center"><ui-chip kind="@TaskListModel.PriorityKind(task.Priority)">@task.Priority.ToString()</ui-chip></td>
+                            <td data-align="center"><ui-chip kind="@TaskListModel.StatusKind(task.Status)" icon="@TaskListModel.StatusIcon(task.Status)">@SelectOptions.Humanize(task.Status.ToString())</ui-chip></td>
+                            <td data-align="center">
+                                <span>@Clock.DateTimeText(task.DueAtUtc)</span>
+                                @if (late)
+                                {
+                                    <ui-chip kind="error" icon="alert">Late</ui-chip>
+                                }
+                            </td>
+                            <td data-align="center">
+                                <ui-row justify="evenly">
+                                    <ui-button href="/tasks/edit/@task.Id" variant="ghost" icon="edit" icon-only="true">Edit Task</ui-button>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@task.Id" class="inline_form">
+                                        <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this task and its subtasks?" data-confirm-action="Delete Task">Delete Task</ui-button>
+                                    </form>
+                                </ui-row>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ui-table-wrapper>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Pages">
+            <ui-row justify="evenly">
+                <ui-button href="@(Model.Filter.PageNumber > 1 ? TaskListModel.PagerQuery(Model.Filter, Model.Filter.PageNumber - 1) : null)" variant="secondary" icon="back" aria-disabled="@(Model.Filter.PageNumber <= 1 ? "true" : null)">Previous</ui-button>
+                <span class="pager_info">Page @Model.Filter.PageNumber of @Model.TotalPages</span>
+                <ui-button href="@(Model.Filter.PageNumber < Model.TotalPages ? TaskListModel.PagerQuery(Model.Filter, Model.Filter.PageNumber + 1) : null)" variant="secondary" aria-disabled="@(Model.Filter.PageNumber >= Model.TotalPages ? "true" : null)">Next</ui-button>
+            </ui-row>
+        </nav>
+        }
+    }
+</div>

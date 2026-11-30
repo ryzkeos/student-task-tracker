@@ -1,0 +1,55 @@
+@page "/admin/activity"
+@model ActivityModel
+@{
+    ViewData["Title"] = "Activity";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Activity" subtitle="Recent actions by every user."></ui-page-head>
+
+    @if (Model.Items.Count == 0)
+    {
+        <section class="card">
+            <ui-empty-state icon="activity" title="No Activity Yet" body="Actions will show here as people use the app."></ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <ui-table-wrapper label="Activity">
+            <table class="data_table">
+                <thead>
+                    <tr>
+                        <th data-align="center" scope="col">When</th>
+                        <th scope="col">User</th>
+                        <th data-align="center" scope="col">Action</th>
+                        <th data-align="center" scope="col">Item</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td data-align="center">@Clock.DateTimeText(item.CreatedAtUtc)</td>
+                            <td class="cell_truncate" title="@item.User?.Email">@(item.User?.FullName ?? "Deleted User")</td>
+                            <td data-align="center">@SelectOptions.Humanize(item.Action)</td>
+                            <td data-align="center">@item.EntityType@(item.EntityId is null ? "" : $" {item.EntityId}")</td>
+                            <td class="cell_truncate" title="@item.Details">@(string.IsNullOrEmpty(item.Details) ? "None" : item.Details)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ui-table-wrapper>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Pages">
+            <ui-row justify="evenly">
+                <ui-button href="@(Model.PageNumber > 1 ? $"?PageNumber={Model.PageNumber - 1}" : null)" variant="secondary" icon="back" aria-disabled="@(Model.PageNumber <= 1 ? "true" : null)">Previous</ui-button>
+                <span class="pager_info">Page @Model.PageNumber of @Model.TotalPages</span>
+                <ui-button href="@(Model.PageNumber < Model.TotalPages ? $"?PageNumber={Model.PageNumber + 1}" : null)" variant="secondary" aria-disabled="@(Model.PageNumber >= Model.TotalPages ? "true" : null)">Next</ui-button>
+            </ui-row>
+        </nav>
+        }
+    }
+</div>

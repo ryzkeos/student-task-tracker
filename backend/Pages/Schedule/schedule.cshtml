@@ -1,0 +1,50 @@
+@page "/schedule"
+@model ScheduleModel
+@{
+    ViewData["Title"] = "Schedule";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Schedule" subtitle="Your weekly class meetings.">
+        <ui-button href="/subjects" variant="secondary" icon="book">Subjects</ui-button>
+    </ui-page-head>
+
+    @if (Model.Total == 0)
+    {
+        <section class="card">
+            <ui-empty-state icon="clock" title="No Classes Yet" body="Enroll in a subject with meetings to fill your week.">
+                <ui-button href="/subjects" variant="primary" icon="book">Browse Subjects</ui-button>
+            </ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <ui-row justify="evenly" wrap="true" class="card_row card_row_small">
+            @foreach (var day in Model.Days)
+            {
+                <section class="card" aria-label="@day.Day">
+                    <ui-section-head title="@day.Day.ToString()" level="h3"><span>@day.Meetings.Count</span></ui-section-head>
+                    @if (day.Meetings.Count == 0)
+                    {
+                        <p class="stat_label">No Classes</p>
+                    }
+                    else
+                    {
+                        <div class="line_list">
+                            @foreach (var meeting in day.Meetings)
+                            {
+                                <div class="line_item" title="@meeting.Subject!.Name">
+                                    <span class="line_item_text subject_tag">
+                                        <span class="subject_dot" style="--dot:@meeting.Subject.Color"></span>
+                                        <span>@meeting.Subject.Code</span>
+                                    </span>
+                                    <span class="line_item_meta">@Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+        </ui-row>
+    }
+</div>

@@ -1,0 +1,72 @@
+@page "/subjects/edit/{id:int?}"
+@model SubjectEditModel
+@{
+    var editing = Model.SubjectId is not null;
+    ViewData["Title"] = editing ? "Edit Subject" : "Add Subject";
+}
+
+<div class="page_stack">
+    <ui-page-head title="@(editing ? "Edit Subject" : "Add Subject")" subtitle="Set the code, term, teacher and schedule.">
+        <ui-button href="/subjects" variant="secondary" icon="back">Back</ui-button>
+    </ui-page-head>
+
+    <section class="card" aria-label="Subject details">
+        <form method="post">
+            <div class="field_row">
+                <ui-field asp-for="Input.Code" label="Code" required="true" max-length="20" />
+                <ui-field asp-for="Input.Name" label="Name" required="true" max-length="120" />
+            </div>
+            <div class="field_row">
+                <ui-field asp-for="Input.TermId" label="Term" items="Model.TermOptions" />
+                <ui-field asp-for="Input.TeacherId" label="Teacher" items="Model.TeacherOptions" />
+            </div>
+            <div class="field_row">
+                <ui-field asp-for="Input.Units" label="Units" type="number" min="1" max="12" input-mode="numeric" />
+                <ui-field asp-for="Input.Color" label="Color" items="Model.ColorOptions" />
+            </div>
+            <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="3" max-length="500" />
+            <ui-row justify="evenly">
+                <ui-button href="/subjects" variant="secondary" icon="x">Cancel</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Save Subject</ui-button>
+            </ui-row>
+        </form>
+    </section>
+
+    @if (editing)
+    {
+        <section class="card" aria-label="Meetings">
+            <ui-section-head title="Meetings"><span>@Model.Meetings.Count weekly</span></ui-section-head>
+
+            @if (Model.Meetings.Count == 0)
+            {
+                <ui-empty-state icon="clock" title="No Meetings Yet" body="Add the days and times this subject meets."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var meeting in Model.Meetings)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text">@meeting.Day, @Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)@(string.IsNullOrEmpty(meeting.Room) ? "" : $" in {meeting.Room}")</span>
+                            <form method="post" asp-page-handler="RemoveMeeting" asp-route-id="@Model.SubjectId" asp-route-meetingId="@meeting.Id" class="inline_form">
+                                <ui-button type="submit" variant="ghost" icon="trash" icon-only="true">Remove Meeting</ui-button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+
+            <form method="post" asp-page-handler="AddMeeting" asp-route-id="@Model.SubjectId">
+                <div class="field_row">
+                    <ui-field asp-for="Meeting.Day" label="Day" items="Model.DayOptions" />
+                    <ui-time-field asp-for="Meeting.StartTime" label="Start" default-time="08:00" />
+                    <ui-time-field asp-for="Meeting.EndTime" label="End" default-time="09:00" />
+                    <ui-field asp-for="Meeting.Room" label="Room" max-length="40" />
+                </div>
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="plus">Add Meeting</ui-button>
+                </ui-row>
+            </form>
+        </section>
+    }
+</div>

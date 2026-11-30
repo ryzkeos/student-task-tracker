@@ -1,0 +1,47 @@
+@page "/account/register"
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="auth_split">
+    <partial name="_auth_hero" />
+    <div class="auth_panel">
+        <section class="auth_card auth_card_wide" aria-labelledby="auth_title">
+            <div class="auth_head">
+                <span class="auth_badge"><ui-icon name="user"></ui-icon></span>
+                <h1 class="auth_title" id="auth_title">Create Account</h1>
+                <p class="auth_sub">@TextFormat.Format("Sign up as a student to track your school tasks.")</p>
+            </div>
+
+            <form method="post">
+                <div class="field_row">
+                    <ui-field asp-for="Input.FirstName" label="First Name" autocomplete="given-name" required="true" />
+                    <ui-field asp-for="Input.MiddleName" label="Middle Name" autocomplete="additional-name" />
+                    <ui-field asp-for="Input.LastName" label="Last Name" autocomplete="family-name" required="true" />
+                </div>
+                <div class="field_row">
+                    <ui-field asp-for="Input.Email" label="Email" type="email" autocomplete="email" required="true" />
+                    <ui-field asp-for="Input.Phone" label="Phone" type="tel" autocomplete="tel" />
+                </div>
+                <div class="field_row">
+                    <ui-field asp-for="Input.SchoolNumber" label="Student Number" required="true" />
+                    <ui-field asp-for="Input.ProgramId" label="Program" items="Model.Programs" />
+                </div>
+                <div class="field_row">
+                    <ui-field asp-for="Input.YearLevel" label="Year Level" items="Model.Years" />
+                    <ui-field asp-for="Input.SectionId" label="Section" items="Model.Sections" />
+                </div>
+                <div class="field_row">
+                    <ui-field asp-for="Input.Password" label="Password" type="password" autocomplete="new-password" password-help="true" required="true" />
+                    <ui-field asp-for="Input.ConfirmPassword" label="Confirm Password" type="password" autocomplete="new-password" password-help="true" required="true" />
+                </div>
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="check">Create Account</ui-button>
+                </ui-row>
+            </form>
+
+            <p class="auth_foot">Already have an account? <a href="/account/login">Log In</a></p>
+        </section>
+    </div>
+</div>

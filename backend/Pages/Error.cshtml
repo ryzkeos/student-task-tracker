@@ -1,0 +1,11 @@
+@page "/error"
+@model ErrorModel
+@{
+    ViewData["Title"] = "Something Went Wrong";
+}
+
+<section class="card">
+    <ui-empty-state icon="alert" title="Something Went Wrong" body="The page could not load. Try again in a moment.">
+        <ui-button href="/" variant="primary" icon="home">Go Home</ui-button>
+    </ui-empty-state>
+</section>

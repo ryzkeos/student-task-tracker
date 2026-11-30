@@ -1,0 +1,58 @@
+# Student Task Tracker
+
+Keep every school task in one place.
+
+## About
+
+Student Task Tracker replaces scattered notes with one system. Students list their tasks, break them into subtasks, set due dates and reminders, link each task to a subject, and see what is late, due today or done. Teachers send one task to every student in a subject. Admins manage users, programs, sections, terms, subjects and read the activity log.
+
+The roles are student, teacher and admin, and the backend enforces every permission through the page folder policies, the authorize attributes on the page models and a check of the account on every request. The student owns the tasks and the subtasks, enrolls in subjects, and sees the schedule and the events. The teacher sees everything a student sees, assigns tasks to a subject's students and manages the events. The admin also manages the users, the roles, the programs, the sections, the terms, the subjects and the activity log.
+
+The school data is stored in a SQLite file at `backend/data/student_task_tracker.db`, created on the first run. The tables cover the users, the profiles, the programs, the sections, the terms, the subjects, the weekly meetings, the enrollments, the tasks, the subtasks, the events and the activity logs. Dates are stored in UTC and shown in the time zone set by `App:TimeZoneId`.
+
+The app is C# on .NET Razor Pages over SQLite through Entity Framework Core. The backend folder holds the web app, the database and the JSON API. The frontend folder is a Razor class library with the shared tag helpers, the icons, the design tokens, the styles and the scripts. The app listens on `http://0.0.0.0:5080`, and a JSON API sits under `/api` behind the session cookie.
+
+The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-field`, `ui-icon`, `ui-page-head`, `ui-section-head`, `ui-table-wrapper`, `ui-empty-state`, `ui-chip`, `ui-modal`, `ui-image-field`), the `ui-row` Row for same-type children (`justify` defaults to evenly, children expand to fill the parent, a lone child spans the full width, and `wrap` is off by default), the `ui-date-field`, `ui-time-field` and `ui-date-time-field` pickers with their shared popover in `pickers.js` (stored values stay `YYYY-MM-DD`, `HH:mm` and `YYYY-MM-DDTHH:mm`), the `TextFormat.Format` title case rules, the one icon set, the token based styles, the `app.js` behaviors and the backend services.
+
+## Credits
+
+- Author: ryzkeos
+- Published: November 28, 2026
+- Built with: C#, .NET Razor Pages, Entity Framework Core, SQLite
+
+## Version history
+
+### v1.0.0 (2026-11-30)
+
+- Published the Student Task Tracker as a standalone repository.
+- Targeted .NET 8 with Entity Framework Core 8.
+
+### v0.1 (2026-11-28)
+
+- Added accounts with student, teacher and admin roles.
+- Added tasks with subtasks, filters, status, priority, reminders and scores.
+- Added subjects, weekly schedule, terms, programs and sections.
+- Added events, profile, teacher task assignment and the admin activity log.
+- Added the JSON API with CORS open to all origins.
+
+### v0.2 (2026-11-28)
+
+- Replaced native date and time inputs with custom date, time and date-time fields.
+- Added the Row component and moved button groups, nav, stat cards and card rows to it.
+- Hid native browser controls for date, select, number, search and password inputs.
+
+### v0.3 (2026-11-29)
+
+- Made every button, card and stat row fill its parent width with even spacing, including a lone item on mobile.
+- Added search to the subjects page with the filter button at the right of the search field.
+
+### v0.4 (2026-11-29)
+
+- Set the default admin to admin@local.com with admin777.
+- Added profile photo upload with the new ui-image-field component.
+- Moved the navigation to a side bar that becomes a drawer on small screens.
+- Added the npm scripts seed, seed:reset and seed:info for the admin, a full wipe and the demo data.
+
+### v0.5 (2026-11-30)
+
+- Redesigned the login and sign up pages with a split layout, an animated task preview and a themed hero.

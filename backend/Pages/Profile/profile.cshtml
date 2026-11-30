@@ -1,0 +1,59 @@
+@page "/profile"
+@model ProfileModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Profile" subtitle="@Model.Email">
+        <ui-chip kind="info" icon="user">@Model.RoleName</ui-chip>
+    </ui-page-head>
+
+    <ui-row justify="evenly" wrap="true" class="card_row">
+        <section class="card" aria-label="Profile photo">
+            <ui-section-head title="Photo"><span>PNG, JPG or WebP, 2 MB max</span></ui-section-head>
+            <form method="post" asp-page-handler="Avatar" enctype="multipart/form-data">
+                <ui-image-field name="avatar" src="@Model.AvatarUrl" file-name="@Model.AvatarName" size-text="@Model.AvatarSizeText" path-text="@Model.AvatarPath" accept="@AvatarService.Accept" max-bytes="@AvatarService.MaxBytes" alt="@($"Profile photo of {User.DisplayName()}")">
+                    <ui-button type="submit" variant="danger" icon="trash" form="avatar_remove_form" data-confirm="Remove your profile photo?" data-confirm-action="Remove Photo">Remove</ui-button>
+                </ui-image-field>
+            </form>
+            <form id="avatar_remove_form" method="post" asp-page-handler="RemoveAvatar"></form>
+        </section>
+
+        <section class="card" aria-label="Personal details">
+            <ui-section-head title="Details"></ui-section-head>
+            <form method="post" asp-page-handler="Save">
+                <ui-field asp-for="Input.FirstName" label="First Name" required="true" />
+                <ui-field asp-for="Input.MiddleName" label="Middle Name" />
+                <ui-field asp-for="Input.LastName" label="Last Name" required="true" />
+                <ui-field asp-for="Input.SchoolNumber" label="@(Model.IsStudent ? "Student Number" : "Staff Number")" required="true" />
+                <ui-field asp-for="Input.Phone" label="Phone" type="tel" />
+                @if (Model.IsStudent)
+                {
+                    <ui-field asp-for="Input.ProgramId" label="Program" items="Model.Programs" />
+                    <ui-field asp-for="Input.YearLevel" label="Year Level" items="Model.Years" />
+                    <ui-field asp-for="Input.SectionId" label="Section" items="Model.Sections" />
+                }
+                else
+                {
+                    <ui-field asp-for="Input.Department" label="Department" />
+                }
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="check">Save Profile</ui-button>
+                </ui-row>
+            </form>
+        </section>
+
+        <section class="card" aria-label="Change password">
+            <ui-section-head title="Password"></ui-section-head>
+            <form method="post" asp-page-handler="Password">
+                <ui-field asp-for="Password.Current" label="Current Password" type="password" autocomplete="current-password" required="true" />
+                <ui-field asp-for="Password.New" label="New Password" type="password" autocomplete="new-password" password-help="true" required="true" />
+                <ui-field asp-for="Password.Confirm" label="Confirm New Password" type="password" autocomplete="new-password" password-help="true" required="true" />
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="lock">Change Password</ui-button>
+                </ui-row>
+            </form>
+        </section>
+    </ui-row>
+</div>

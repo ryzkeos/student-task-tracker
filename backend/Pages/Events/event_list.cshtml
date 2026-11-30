@@ -1,0 +1,65 @@
+@page "/events"
+@model EventListModel
+@{
+    ViewData["Title"] = "Events";
+    var staff = User.IsStaff();
+}
+
+@functions {
+    string When(SchoolEvent item) =>
+        item.EndsAtUtc is null ? Clock.DateTimeText(item.StartsAtUtc) : $"{Clock.DateTimeText(item.StartsAtUtc)} to {Clock.DateTimeText(item.EndsAtUtc)}";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Events" subtitle="School events and deadlines.">
+        @if (staff)
+        {
+            <ui-button href="/events/edit" variant="primary" icon="plus" short-label="Add">Add Event</ui-button>
+        }
+    </ui-page-head>
+
+    <section class="card" aria-label="Upcoming events">
+        <ui-section-head title="Upcoming"><span>@Model.Upcoming.Count</span></ui-section-head>
+        @if (Model.Upcoming.Count == 0)
+        {
+            <ui-empty-state icon="calendar" title="No Upcoming Events" body="New events will show here."></ui-empty-state>
+        }
+        else
+        {
+            <div class="line_list">
+                @foreach (var item in Model.Upcoming)
+                {
+                    <div class="line_item">
+                        <span class="line_item_text" title="@item.Title">@item.Title</span>
+                        <span class="line_item_meta" title="@(item.Location ?? "")">@When(item)@(string.IsNullOrEmpty(item.Location) ? "" : $" at {item.Location}")</span>
+                        @if (staff)
+                        {
+                            <ui-row justify="evenly">
+                                <ui-button href="/events/edit/@item.Id" variant="ghost" icon="edit" icon-only="true">Edit Event</ui-button>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="inline_form">
+                                    <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this event?" data-confirm-action="Delete Event">Delete Event</ui-button>
+                                </form>
+                            </ui-row>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    @if (Model.Past.Count > 0)
+    {
+        <section class="card" aria-label="Past events">
+            <ui-section-head title="Past"><span>Last @Model.Past.Count</span></ui-section-head>
+            <div class="line_list">
+                @foreach (var item in Model.Past)
+                {
+                    <div class="line_item">
+                        <span class="line_item_text" title="@item.Title">@item.Title</span>
+                        <span class="line_item_meta">@When(item)</span>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>

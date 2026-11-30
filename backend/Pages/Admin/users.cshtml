@@ -1,0 +1,106 @@
+@page "/admin/users"
+@model UsersModel
+@{
+    ViewData["Title"] = "Users";
+    var me = User.Id();
+    var roles = Enum.GetNames<UserRole>();
+}
+
+<div class="page_stack">
+    <ui-page-head title="Users" subtitle="Manage accounts and roles.">
+        <ui-button href="/admin/users/create" variant="primary" icon="plus" short-label="Add">Add User</ui-button>
+    </ui-page-head>
+
+    <form method="get" class="filter_bar" role="search">
+        <div class="filter_top">
+            <div class="filter_search">
+                <ui-field asp-for="Filter.Q" label="Search Users" type="search" />
+            </div>
+            <button type="button" class="btn btn_secondary btn_icon" data-toggle-panel="filter_panel" aria-expanded="@(Model.HasFilters ? "true" : "false")" aria-controls="filter_panel" aria-label="Filters" title="Filters">
+                <ui-icon name="filter"></ui-icon>
+            </button>
+        </div>
+        <div class="filter_panel" id="filter_panel" hidden="@(!Model.HasFilters)">
+            <div class="field_row">
+                <ui-field asp-for="Filter.Role" label="Role" items="Model.RoleOptions" />
+            </div>
+            <ui-row justify="evenly">
+                <ui-button href="/admin/users" variant="secondary" icon="x">Clear</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Apply</ui-button>
+            </ui-row>
+        </div>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <section class="card">
+            <ui-empty-state icon="users" title="No Users Found" body="Change the search or the role filter."></ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <ui-table-wrapper label="Users">
+            <table class="data_table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th data-align="center" scope="col">Number</th>
+                        <th data-align="center" scope="col">Role</th>
+                        <th data-align="center" scope="col">Status</th>
+                        <th data-align="center" scope="col">Last Login</th>
+                        <th data-align="center" scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Items)
+                    {
+                        var self = user.Id == me;
+                        <tr>
+                            <td class="cell_truncate" title="@user.FullName">@user.FullName</td>
+                            <td class="cell_truncate" title="@user.Email">@user.Email</td>
+                            <td data-align="center">@(user.Profile?.SchoolNumber ?? "Not Set")</td>
+                            <td data-align="center">
+                                <form method="post" asp-page-handler="Role" asp-route-id="@user.Id" class="inline_form">
+                                    <select class="ui_field_input" name="role" aria-label="Role for @user.FullName" onchange="this.form.requestSubmit()" disabled="@self" title="@(self ? "You cannot change your own role" : "Change role")">
+                                        @foreach (var role in roles)
+                                        {
+                                            <option value="@role" selected="@(user.Role.ToString() == role)">@role</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                            <td data-align="center"><ui-chip kind="@(user.IsActive ? "success" : "error")" icon="@(user.IsActive ? "check" : "x")">@(user.IsActive ? "Active" : "Off")</ui-chip></td>
+                            <td data-align="center">@Clock.DateTimeText(user.LastLoginAtUtc)</td>
+                            <td data-align="center">
+                                <ui-row justify="evenly">
+                                    <form method="post" asp-page-handler="Active" asp-route-id="@user.Id" class="inline_form">
+                                        <input type="hidden" name="active" value="@(user.IsActive ? "false" : "true")" />
+                                        <ui-button type="submit" variant="ghost" icon="@(user.IsActive ? "eye_off" : "eye")" icon-only="true" data-confirm="@(user.IsActive ? "Turn off this account?" : "Turn on this account?")" data-confirm-action="@(user.IsActive ? "Turn Off" : "Turn On")">@(user.IsActive ? "Turn Off Account" : "Turn On Account")</ui-button>
+                                    </form>
+                                    <form method="post" asp-page-handler="ResetPassword" asp-route-id="@user.Id" class="inline_form">
+                                        <ui-button type="submit" variant="ghost" icon="lock" icon-only="true" data-confirm="Reset the password for this user? A temporary password is shown once." data-confirm-action="Reset Password">Reset Password</ui-button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" class="inline_form">
+                                        <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this user and all their tasks?" data-confirm-action="Delete User">Delete User</ui-button>
+                                    </form>
+                                </ui-row>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ui-table-wrapper>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Pages">
+            <ui-row justify="evenly">
+                <ui-button href="@(Model.Filter.PageNumber > 1 ? UsersModel.PagerQuery(Model.Filter, Model.Filter.PageNumber - 1) : null)" variant="secondary" icon="back" aria-disabled="@(Model.Filter.PageNumber <= 1 ? "true" : null)">Previous</ui-button>
+                <span class="pager_info">Page @Model.Filter.PageNumber of @Model.TotalPages</span>
+                <ui-button href="@(Model.Filter.PageNumber < Model.TotalPages ? UsersModel.PagerQuery(Model.Filter, Model.Filter.PageNumber + 1) : null)" variant="secondary" aria-disabled="@(Model.Filter.PageNumber >= Model.TotalPages ? "true" : null)">Next</ui-button>
+            </ui-row>
+        </nav>
+        }
+    }
+</div>

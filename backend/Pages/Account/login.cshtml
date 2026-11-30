@@ -1,0 +1,29 @@
+@page "/account/login"
+@model LoginModel
+@{
+    ViewData["Title"] = "Log In";
+}
+
+<div class="auth_split">
+    <partial name="_auth_hero" />
+    <div class="auth_panel">
+        <section class="auth_card" aria-labelledby="auth_title">
+            <div class="auth_head">
+                <span class="auth_badge"><ui-icon name="lock"></ui-icon></span>
+                <h1 class="auth_title" id="auth_title">Welcome Back</h1>
+                <p class="auth_sub">@TextFormat.Format("Log in to see your tasks.")</p>
+            </div>
+
+            <form method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <ui-field asp-for="Input.Email" label="Email" type="email" autocomplete="username" required="true" />
+                <ui-field asp-for="Input.Password" label="Password" type="password" autocomplete="current-password" required="true" />
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="lock">Log In</ui-button>
+                </ui-row>
+            </form>
+
+            <p class="auth_foot">New here? <a href="/account/register">Create Account</a></p>
+        </section>
+    </div>
+</div>

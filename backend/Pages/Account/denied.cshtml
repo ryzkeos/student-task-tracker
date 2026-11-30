@@ -1,0 +1,11 @@
+@page "/account/denied"
+@model DeniedModel
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="card">
+    <ui-empty-state icon="lock" title="Access Denied" body="Your role cannot open this page. Go back to the dashboard.">
+        <ui-button href="/" variant="primary" icon="home">Go Home</ui-button>
+    </ui-empty-state>
+</section>

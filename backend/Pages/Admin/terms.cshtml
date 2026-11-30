@@ -1,0 +1,64 @@
+@page "/admin/terms"
+@model TermsModel
+@{
+    ViewData["Title"] = "Terms";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Terms" subtitle="School terms and the current term."></ui-page-head>
+
+    <ui-row justify="evenly" wrap="true" class="card_row">
+        <section class="card" aria-label="Add term">
+            <ui-section-head title="Add Term"></ui-section-head>
+            <form method="post">
+                <ui-field asp-for="Input.Name" label="Name" required="true" max-length="60" />
+                <div class="field_row">
+                    <ui-date-field asp-for="Input.StartDate" label="Start Date" required="true" />
+                    <ui-date-field asp-for="Input.EndDate" label="End Date" required="true" />
+                </div>
+                <label class="subject_tag">
+                    <input type="checkbox" name="Input.IsCurrent" value="true" checked="@Model.Input.IsCurrent" />
+                    <span>Make This The Current Term</span>
+                </label>
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="plus">Add Term</ui-button>
+                </ui-row>
+            </form>
+        </section>
+
+        <section class="card" aria-label="Term list">
+            <ui-section-head title="All Terms"><span>@Model.Items.Count</span></ui-section-head>
+            @if (Model.Items.Count == 0)
+            {
+                <ui-empty-state icon="calendar" title="No Terms Yet" body="Add a term before you add subjects."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text" title="@item.Name">@item.Name</span>
+                            <span class="line_item_meta">@Clock.DateText(item.StartDate) to @Clock.DateText(item.EndDate)</span>
+                            <ui-row justify="evenly">
+                                @if (item.IsCurrent)
+                                {
+                                    <ui-chip kind="success" icon="check">Current</ui-chip>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Current" asp-route-id="@item.Id" class="inline_form">
+                                        <ui-button type="submit" variant="ghost" icon="check_circle" icon-only="true">Make Current</ui-button>
+                                    </form>
+                                }
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="inline_form">
+                                    <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this term?" data-confirm-action="Delete Term">Delete Term</ui-button>
+                                </form>
+                            </ui-row>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </ui-row>
+</div>

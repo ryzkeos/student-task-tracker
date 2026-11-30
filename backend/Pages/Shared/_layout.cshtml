@@ -1,0 +1,158 @@
+@using System.Text.Json
+@{
+    var signed_in = User.Identity?.IsAuthenticated == true;
+    var page_title = ViewData["Title"] as string ?? "Student Task Tracker";
+    var path = Context.Request.Path.Value ?? "/";
+
+    var nav = new List<(string Group, string Href, string Label, string Icon)>
+    {
+        ("Main", "/", "Dashboard", "home"),
+        ("Main", "/tasks", "Tasks", "tasks"),
+        ("Main", "/subjects", "Subjects", "book"),
+        ("Main", "/schedule", "Schedule", "clock"),
+        ("Main", "/events", "Events", "calendar")
+    };
+    if (User.IsStaff()) nav.Add(("Teaching", "/teacher/assign", "Assign Task", "send"));
+    if (User.IsAdmin())
+    {
+        nav.Add(("Admin", "/admin/users", "Users", "users"));
+        nav.Add(("Admin", "/admin/programs", "Programs", "layers"));
+        nav.Add(("Admin", "/admin/sections", "Sections", "layers"));
+        nav.Add(("Admin", "/admin/terms", "Terms", "calendar"));
+        nav.Add(("Admin", "/admin/activity", "Activity", "activity"));
+    }
+
+    bool Active(string href) => href == "/" ? path == "/" : path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
+
+    var icon_names = new[] { "alert", "check_circle", "back", "next", "chevron_down" };
+    var toast_message = TempData["toast"] as string;
+    var toast_kind = TempData["toast_kind"] as string ?? "success";
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@page_title | Student Task Tracker</title>
+    <link rel="icon" href="~/_content/StudentTaskTracker.Ui/favicon.svg" type="image/svg+xml" />
+    <script>
+        try { document.documentElement.dataset.theme = localStorage.getItem("stt_theme") === "light" ? "light" : "dark"; } catch (e) { }
+        window.__icons = @Html.Raw(JsonSerializer.Serialize(icon_names.ToDictionary(n => n, n => Icons.Inner(n))).Replace("<", "\\u003c"));
+    </script>
+    <link rel="stylesheet" href="~/_content/StudentTaskTracker.Ui/css/tokens.css" />
+    <link rel="stylesheet" href="~/_content/StudentTaskTracker.Ui/css/base.css" />
+    <link rel="stylesheet" href="~/_content/StudentTaskTracker.Ui/css/components.css" />
+    <link rel="stylesheet" href="~/_content/StudentTaskTracker.Ui/css/layout.css" />
+    <script src="~/_content/StudentTaskTracker.Ui/js/app.js" defer></script>
+    <script src="~/_content/StudentTaskTracker.Ui/js/pickers.js" defer></script>
+</head>
+<body>
+    <a class="skip_link" href="#main">Skip to Content</a>
+    <div id="app_root" class="app_root">
+        @if (signed_in)
+        {
+            <header class="app_header">
+                <div class="header_left">
+                    <button type="button" class="btn btn_ghost btn_icon side_toggle" id="side_toggle" aria-label="Open Menu" aria-expanded="false" aria-controls="side_nav">
+                        <ui-icon name="menu"></ui-icon>
+                    </button>
+                    <a class="brand" href="/" aria-label="Student Task Tracker home">
+                        <ui-icon name="layers"></ui-icon>
+                        <span class="brand_name">Student Task Tracker</span>
+                    </a>
+                </div>
+                <div class="header_tools">
+                    <button type="button" class="btn btn_ghost btn_icon" data-theme-toggle aria-label="Switch Theme" title="Switch Theme">
+                        <span class="theme_sun"><ui-icon name="sun"></ui-icon></span>
+                        <span class="theme_moon" hidden><ui-icon name="moon"></ui-icon></span>
+                    </button>
+                    <div class="profile_menu">
+                        <button type="button" class="profile_trigger" id="profile_trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="profile_list" aria-label="@User.DisplayName() account menu">
+                            <span class="avatar">
+                                @if (!string.IsNullOrEmpty(User.Avatar()))
+                                {
+                                    <img src="/media/avatars/@User.Avatar()" alt="" />
+                                }
+                                else
+                                {
+                                    @User.Initials()
+                                }
+                            </span>
+                            <span class="profile_name">@User.DisplayName()</span>
+                            <ui-icon name="chevron_down"></ui-icon>
+                        </button>
+                        <div class="profile_list" id="profile_list" role="menu" aria-labelledby="profile_trigger" hidden>
+                            <a class="menu_item" role="menuitem" href="/"><ui-icon name="home"></ui-icon>Home</a>
+                            <a class="menu_item" role="menuitem" href="/profile"><ui-icon name="user"></ui-icon>Profile</a>
+                            <form method="post" action="/account/logout" asp-antiforgery="true">
+                                <button class="menu_item" role="menuitem" type="submit"><ui-icon name="logout"></ui-icon>Log Out</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div class="app_body">
+                <aside id="side_nav" class="side_nav">
+                    <nav aria-label="Main">
+                        @foreach (var group in nav.GroupBy(n => n.Group))
+                        {
+                            <div class="nav_group">
+                                <p class="nav_heading">@group.Key</p>
+                                <ul class="plain_list">
+                                    @foreach (var item in group)
+                                    {
+                                        <li>
+                                            <a class="nav_link" href="@item.Href" aria-current="@(Active(item.Href) ? "page" : null)">
+                                                <ui-icon name="@item.Icon"></ui-icon>
+                                                <span>@item.Label</span>
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </nav>
+                </aside>
+                <div id="side_scrim" class="side_scrim" hidden></div>
+        <main id="main" class="app_main">
+            @RenderBody()
+        </main>
+            </div>
+        }
+        else
+        {
+        <main id="main" class="app_main app_main_auth">
+            @RenderBody()
+        </main>
+        }
+    </div>
+
+    <div id="modal_root">
+        <ui-modal id="confirm_dialog" title="Please Confirm">
+            <p id="confirm_message"></p>
+            <ui-row justify="evenly">
+                <ui-button variant="secondary" data-close-modal="true">Cancel</ui-button>
+                <ui-button variant="danger" id="confirm_accept">Confirm</ui-button>
+            </ui-row>
+        </ui-modal>
+        <ui-modal id="password_help" title="Password Rules">
+            <ul class="modal_list">
+                <li>Use at least 8 characters.</li>
+                <li>Add an uppercase letter.</li>
+                <li>Add a lowercase letter.</li>
+                <li>Add a number.</li>
+            </ul>
+            <ui-row justify="evenly">
+                <ui-button variant="primary" data-close-modal="true">Got It</ui-button>
+            </ui-row>
+        </ui-modal>
+    </div>
+
+    <div id="toast_region" class="toast_region" aria-live="polite"></div>
+    @if (!string.IsNullOrEmpty(toast_message))
+    {
+        <script type="application/json" id="initial_toast">@Html.Raw(JsonSerializer.Serialize(new { message = toast_message, kind = toast_kind }).Replace("<", "\\u003c"))</script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

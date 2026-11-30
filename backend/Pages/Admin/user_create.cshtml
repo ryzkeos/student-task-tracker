@@ -1,0 +1,32 @@
+@page "/admin/users/create"
+@model UserCreateModel
+@{
+    ViewData["Title"] = "Add User";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Add User" subtitle="Create a teacher, student or admin account.">
+        <ui-button href="/admin/users" variant="secondary" icon="back">Back</ui-button>
+    </ui-page-head>
+
+    <section class="card" aria-label="User details">
+        <form method="post">
+            <div class="field_row">
+                <ui-field asp-for="Input.FirstName" label="First Name" required="true" />
+                <ui-field asp-for="Input.LastName" label="Last Name" required="true" />
+            </div>
+            <div class="field_row">
+                <ui-field asp-for="Input.Email" label="Email" type="email" required="true" />
+                <ui-field asp-for="Input.SchoolNumber" label="School Number" required="true" />
+            </div>
+            <div class="field_row">
+                <ui-field asp-for="Input.Role" label="Role" items="Model.RoleOptions" />
+                <ui-field asp-for="Input.Password" label="Password" type="password" autocomplete="new-password" password-help="true" required="true" />
+            </div>
+            <ui-row justify="evenly">
+                <ui-button href="/admin/users" variant="secondary" icon="x">Cancel</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Create User</ui-button>
+            </ui-row>
+        </form>
+    </section>
+</div>

@@ -1,0 +1,44 @@
+@page "/admin/programs"
+@model ProgramsModel
+@{
+    ViewData["Title"] = "Programs";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Programs" subtitle="Degree programs students belong to."></ui-page-head>
+
+    <ui-row justify="evenly" wrap="true" class="card_row">
+        <section class="card" aria-label="Add program">
+            <ui-section-head title="Add Program"></ui-section-head>
+            <form method="post">
+                <ui-field asp-for="Input.Code" label="Code" required="true" max-length="20" />
+                <ui-field asp-for="Input.Name" label="Name" required="true" max-length="120" />
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="plus">Add Program</ui-button>
+                </ui-row>
+            </form>
+        </section>
+
+        <section class="card" aria-label="Program list">
+            <ui-section-head title="All Programs"><span>@Model.Items.Count</span></ui-section-head>
+            @if (Model.Items.Count == 0)
+            {
+                <ui-empty-state icon="layers" title="No Programs Yet" body="Add a program to group students."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text" title="@item.Code @item.Name"><strong>@item.Code</strong> @item.Name</span>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="inline_form">
+                                <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this program?" data-confirm-action="Delete Program">Delete Program</ui-button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </ui-row>
+</div>

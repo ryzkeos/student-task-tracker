@@ -1,0 +1,12 @@
+{
+  "name": "student-task-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Student Task Tracker on .NET Razor Pages and SQLite",
+  "scripts": {
+    "start": "dotnet run --project backend",
+    "seed": "dotnet run --project backend -- seed",
+    "seed:reset": "dotnet run --project backend -- seed:reset",
+    "seed:info": "dotnet run --project backend -- seed:info"
+  }
+}

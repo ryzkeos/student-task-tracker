@@ -1,0 +1,39 @@
+@page "/teacher/assign"
+@model AssignModel
+@{
+    ViewData["Title"] = "Assign Task";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Assign Task" subtitle="Send one task to every student in a subject.">
+        <ui-chip kind="info" icon="users">@Model.StudentCount Students</ui-chip>
+    </ui-page-head>
+
+    @if (Model.SubjectOptions.Count <= 1)
+    {
+        <section class="card">
+            <ui-empty-state icon="book" title="No Subjects Yet" body="You need a subject before you can assign tasks. Ask an admin to assign one to you."></ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <section class="card" aria-label="Assignment details">
+            <form method="post">
+                <div class="field_row">
+                    <ui-field asp-for="Input.SubjectId" label="Subject" items="Model.SubjectOptions" required="true" />
+                    <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
+                    <ui-field asp-for="Input.Priority" label="Priority" items="Model.PriorityOptions" />
+                </div>
+                <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
+                <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="4" max-length="2000" />
+                <div class="field_row">
+                    <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
+                    <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />
+                </div>
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="send">Send To Students</ui-button>
+                </ui-row>
+            </form>
+        </section>
+    }
+</div>

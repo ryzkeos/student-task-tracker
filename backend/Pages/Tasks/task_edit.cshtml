@@ -1,0 +1,89 @@
+@page "/tasks/edit/{id:int?}"
+@model TaskEditModel
+@{
+    var editing = Model.TaskId is not null;
+    ViewData["Title"] = editing ? "Edit Task" : "Add Task";
+}
+
+<div class="page_stack">
+    <ui-page-head title="@(editing ? "Edit Task" : "Add Task")" subtitle="@(editing ? "Update the details of this task." : "Write down a new task.")">
+        <ui-button href="/tasks" variant="secondary" icon="back">Back</ui-button>
+        @if (editing)
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.TaskId" class="inline_form">
+                <ui-button type="submit" variant="danger" icon="trash" short-label="Delete" data-confirm="Delete this task and its subtasks?" data-confirm-action="Delete Task">Delete Task</ui-button>
+            </form>
+        }
+    </ui-page-head>
+
+    @if (Model.AssignedByName is not null)
+    {
+        <div class="banner"><ui-icon name="send"></ui-icon><span>Assigned by @Model.AssignedByName</span></div>
+    }
+
+    <section class="card" aria-label="Task details">
+        <form method="post">
+            <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
+            <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="4" max-length="2000" />
+            <div class="field_row">
+                <ui-field asp-for="Input.SubjectId" label="Subject" items="Model.SubjectOptions" />
+                <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
+                <ui-field asp-for="Input.Priority" label="Priority" items="Model.PriorityOptions" />
+                <ui-field asp-for="Input.Status" label="Status" items="Model.StatusOptions" />
+            </div>
+            <div class="field_row">
+                <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
+                <ui-date-time-field asp-for="Input.ReminderLocal" label="Reminder" default-time="09:00" />
+                <ui-field asp-for="Input.EstimatedMinutes" label="Estimated Minutes" type="number" min="1" max="10080" input-mode="numeric" />
+            </div>
+            <div class="field_row">
+                <ui-field asp-for="Input.Score" label="Score" type="number" step="any" min="0" input-mode="decimal" />
+                <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />
+            </div>
+            <ui-row justify="evenly">
+                <ui-button href="/tasks" variant="secondary" icon="x">Cancel</ui-button>
+                <ui-button type="submit" variant="primary" icon="check">Save Task</ui-button>
+            </ui-row>
+        </form>
+    </section>
+
+    @if (editing)
+    {
+        <section class="card" aria-label="Subtasks">
+            <ui-section-head title="Subtasks"><span>@Model.Subtasks.Count(s => s.IsDone) of @Model.Subtasks.Count done</span></ui-section-head>
+
+            @if (Model.Subtasks.Count == 0)
+            {
+                <ui-empty-state icon="tasks" title="No Subtasks" body="Break this task into small steps."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var sub in Model.Subtasks)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text" title="@sub.Title">@(sub.IsDone ? "Done: " : "")@sub.Title</span>
+                            <ui-row justify="evenly">
+                                <form method="post" asp-page-handler="ToggleSubtask" asp-route-id="@Model.TaskId" asp-route-subtaskId="@sub.Id" class="inline_form">
+                                    <ui-button type="submit" variant="ghost" icon="@(sub.IsDone ? "check_circle" : "circle")" icon-only="true">@(sub.IsDone ? "Mark Subtask Open" : "Mark Subtask Done")</ui-button>
+                                </form>
+                                <form method="post" asp-page-handler="RemoveSubtask" asp-route-id="@Model.TaskId" asp-route-subtaskId="@sub.Id" class="inline_form">
+                                    <ui-button type="submit" variant="ghost" icon="trash" icon-only="true">Remove Subtask</ui-button>
+                                </form>
+                            </ui-row>
+                        </div>
+                    }
+                </div>
+            }
+
+            <form method="post" asp-page-handler="AddSubtask" asp-route-id="@Model.TaskId">
+                <div class="filter_top">
+                    <div class="filter_search">
+                        <ui-field asp-for="NewSubtask" label="New Subtask" max-length="160" />
+                    </div>
+                    <ui-button type="submit" variant="primary" icon="plus" short-label="Add">Add Subtask</ui-button>
+                </div>
+            </form>
+        </section>
+    }
+</div>
