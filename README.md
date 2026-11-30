@@ -22,11 +22,6 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 
 ## Version history
 
-### v1.0.0 (2026-11-30)
-
-- Published the Student Task Tracker as a standalone repository.
-- Targeted .NET 8 with Entity Framework Core 8.
-
 ### v0.1 (2026-11-28)
 
 - Added accounts with student, teacher and admin roles.
@@ -56,3 +51,8 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 ### v0.5 (2026-11-30)
 
 - Redesigned the login and sign up pages with a split layout, an animated task preview and a themed hero.
+
+### v1.0.0 (2026-11-30)
+
+- Published the Student Task Tracker as a standalone repository.
+- Targeted .NET 8 with Entity Framework Core 8.
