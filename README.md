@@ -76,3 +76,8 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 - Added a task page that opens first, with the instructions, the link, the details, the status buttons and the subtasks. The edit form is one click away.
 - Teachers can now add instructions and a web link when they assign a task. Editing an assignment updates the link for every student.
 - Students can add a link to their own tasks.
+
+### v1.2.1 (2026-12-06)
+
+- Fixed the role select on the users table, which cut the role name down to its first letters.
+- Chip text now stays inside its pill.

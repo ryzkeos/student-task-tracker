@@ -295,9 +295,21 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
   white-space: nowrap;
 }
 
+.chip {
+  max-width: 100%;
+  vertical-align: middle;
+}
+
 .chip .icon {
   width: 0.875rem;
   height: 0.875rem;
+}
+
+.chip_text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chip_neutral { background: var(--surface_hover); color: var(--text); }
@@ -517,6 +529,30 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 
 .data_table [data-align="center"] { text-align: center; }
 .data_table [data-align="right"] { text-align: right; }
+
+.table_select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 8.5rem;
+}
+
+.table_select .ui_field_input {
+  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 2.25rem 0 var(--space_3);
+  text-overflow: ellipsis;
+}
+
+.table_select .ui_field_icon {
+  right: var(--space_2);
+}
+
+.table_select .ui_field_input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
 .cell_truncate {
   max-width: 20rem;

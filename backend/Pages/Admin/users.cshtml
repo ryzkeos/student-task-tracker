@@ -62,12 +62,15 @@
                             <td data-align="center">@(user.Profile?.SchoolNumber ?? "Not Set")</td>
                             <td data-align="center">
                                 <form method="post" asp-page-handler="Role" asp-route-id="@user.Id" class="inline_form">
-                                    <select class="ui_field_input" name="role" aria-label="Role for @user.FullName" onchange="this.form.requestSubmit()" disabled="@self" title="@(self ? "You cannot change your own role" : "Change role")">
-                                        @foreach (var role in roles)
-                                        {
-                                            <option value="@role" selected="@(user.Role.ToString() == role)">@role</option>
-                                        }
-                                    </select>
+                                    <div class="table_select">
+                                        <select class="ui_field_input" name="role" aria-label="Role for @user.FullName" onchange="this.form.requestSubmit()" disabled="@self" title="@(self ? "You cannot change your own role" : "Change role")">
+                                            @foreach (var role in roles)
+                                            {
+                                                <option value="@role" selected="@(user.Role.ToString() == role)">@role</option>
+                                            }
+                                        </select>
+                                        <span class="ui_field_icon"><ui-icon name="chevron_down"></ui-icon></span>
+                                    </div>
                                 </form>
                             </td>
                             <td data-align="center"><ui-chip kind="@(user.IsActive ? "success" : "error")" icon="@(user.IsActive ? "check" : "x")">@(user.IsActive ? "Active" : "Off")</ui-chip></td>
