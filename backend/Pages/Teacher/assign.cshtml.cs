@@ -66,11 +66,19 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
         var now = clock.NowUtc;
         var due = clock.ToUtc(Input.DueLocal!.Value);
         var teacherId = User.Id();
+        var title = Input.Title.Trim();
+        var since = now.AddMinutes(-5);
+        if (await db.ClassAssignments.AnyAsync(a => a.SubjectId == Input.SubjectId && a.AssignedById == teacherId
+                && a.Title.ToLower() == title.ToLower() && a.DueAtUtc == due && a.CreatedAtUtc >= since))
+        {
+            ModelState.AddModelError("Input.Title", "This task was just sent. Wait a few minutes to send it again.");
+            return Page();
+        }
         var assignment = new ClassAssignment
         {
             SubjectId = Input.SubjectId!.Value,
             AssignedById = teacherId,
-            Title = Input.Title.Trim(),
+            Title = title,
             Description = PageHelpers.Clean(Input.Description),
             Type = Input.Type,
             Priority = Input.Priority,
