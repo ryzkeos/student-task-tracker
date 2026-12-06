@@ -1,0 +1,63 @@
+@page "/teacher/assignments"
+@model AssignmentsModel
+@{
+    ViewData["Title"] = "Assignments";
+}
+
+<div class="page_stack">
+    <ui-page-head title="Assignments" subtitle="Track each task you sent to a class.">
+        <ui-button href="/teacher/assign" variant="primary" icon="plus" short-label="Add">Assign Task</ui-button>
+    </ui-page-head>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <section class="card">
+            <ui-empty-state icon="send" title="No Assignments Yet" body="Tasks you send to a class show up here with their progress.">
+                <ui-button href="/teacher/assign" variant="primary" icon="plus">Assign Task</ui-button>
+            </ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <ui-table-wrapper label="Assignments">
+            <table class="data_table">
+                <thead>
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Subject</th>
+                        <th data-align="center" scope="col">Due</th>
+                        <th data-align="center" scope="col">Progress</th>
+                        <th data-align="center" scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var a = row.Assignment;
+                        <tr>
+                            <td class="cell_truncate" title="@a.Title"><a href="/teacher/assignments/edit/@a.Id">@a.Title</a></td>
+                            <td class="cell_truncate">
+                                @if (a.Subject is not null)
+                                {
+                                    <span class="subject_tag"><span class="subject_dot" style="--dot:@a.Subject.Color"></span><span>@a.Subject.Code</span></span>
+                                }
+                            </td>
+                            <td data-align="center">@Clock.DateTimeText(a.DueAtUtc)</td>
+                            <td data-align="center">
+                                <ui-chip kind="@(row.Total > 0 && row.Done == row.Total ? "success" : "info")" icon="users">@row.Done of @row.Total Done, @row.InProgress Started</ui-chip>
+                            </td>
+                            <td data-align="center">
+                                <ui-row justify="evenly">
+                                    <ui-button href="/teacher/assignments/edit/@a.Id" variant="ghost" icon="edit" icon-only="true">Edit Assignment</ui-button>
+                                    <form method="post" asp-page-handler="Cancel" asp-route-id="@a.Id" class="inline_form">
+                                        <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Cancel this assignment? Tasks students have not started are removed. Started and done tasks stay." data-confirm-action="Cancel Assignment">Cancel Assignment</ui-button>
+                                    </form>
+                                </ui-row>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ui-table-wrapper>
+    }
+</div>

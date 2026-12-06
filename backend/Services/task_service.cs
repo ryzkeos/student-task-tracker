@@ -73,6 +73,11 @@ public class TaskService(AppDbContext db, AppClock clock)
         return task;
     }
 
+    public IQueryable<ClassAssignment> AssignmentsFor(int userId, UserRole role) =>
+        role == UserRole.Admin
+            ? db.ClassAssignments.AsQueryable()
+            : db.ClassAssignments.Where(a => a.Subject!.TeacherId == userId);
+
     public Task<List<Subject>> SubjectsForAsync(int userId, UserRole role) =>
         role switch
         {

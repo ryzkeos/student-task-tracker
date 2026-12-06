@@ -12,7 +12,11 @@
         ("Main", "/schedule", "Schedule", "clock"),
         ("Main", "/events", "Events", "calendar")
     };
-    if (User.IsStaff()) nav.Add(("Teaching", "/teacher/assign", "Assign Task", "send"));
+    if (User.IsStaff())
+    {
+        nav.Add(("Teaching", "/teacher/assign", "Assign Task", "send"));
+        nav.Add(("Teaching", "/teacher/assignments", "Assignments", "tasks"));
+    }
     if (User.IsAdmin())
     {
         nav.Add(("Admin", "/admin/users", "Users", "users"));
@@ -22,7 +26,7 @@
         nav.Add(("Admin", "/admin/activity", "Activity", "activity"));
     }
 
-    bool Active(string href) => href == "/" ? path == "/" : path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
+    bool Active(string href) => href == "/" ? path == "/" : path.Equals(href, StringComparison.OrdinalIgnoreCase) || path.StartsWith(href + "/", StringComparison.OrdinalIgnoreCase);
 
     var icon_names = new[] { "alert", "check_circle", "back", "next", "chevron_down" };
     var toast_message = TempData["toast"] as string;
