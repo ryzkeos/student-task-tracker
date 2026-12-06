@@ -65,3 +65,8 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 - Each task a teacher sends is now saved as a class assignment, so students who enroll late receive the open ones.
 - Sending the same class task twice within five minutes is blocked.
 - Added the teacher assignments page with progress, edit and cancel.
+
+### v1.1.1 (2026-12-06)
+
+- Kept the default admin as admin@local.com with admin777 for presentations.
+- Expanded `npm run seed:info` to 3 programs, 17 subjects open to a program and year, 6 teachers, 40 students, class assignments with progress, personal tasks, 10 events and a fuller activity log.
