@@ -54,7 +54,12 @@ public class SectionsModel(AppDbContext db, ActivityLogger logger) : PageModel
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
         var item = await db.Sections.FirstOrDefaultAsync(s => s.Id == id);
-        if (item is not null)
+        if (item is not null && await db.Profiles.AnyAsync(p => p.SectionId == id))
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "Move the students of this section first.";
+        }
+        else if (item is not null)
         {
             db.Sections.Remove(item);
             await db.SaveChangesAsync();

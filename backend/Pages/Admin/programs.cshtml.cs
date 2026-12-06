@@ -53,6 +53,12 @@ public class ProgramsModel(AppDbContext db, ActivityLogger logger) : PageModel
             TempData["toast"] = "Delete the sections of this program first.";
             return LocalRedirect("/admin/programs");
         }
+        if (await db.Profiles.AnyAsync(p => p.ProgramId == id))
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "Move the students of this program first.";
+            return LocalRedirect("/admin/programs");
+        }
         db.Programs.Remove(item);
         await db.SaveChangesAsync();
         await logger.LogAsync(User.Id(), "Delete", "Program", id, item.Code);
