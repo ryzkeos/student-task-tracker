@@ -8,7 +8,7 @@ Student Task Tracker replaces scattered notes with one system. Students list the
 
 The roles are student, teacher and admin, and the backend enforces every permission through the page folder policies, the authorize attributes on the page models and a check of the account on every request. The student owns the tasks and the subtasks, enrolls in subjects, and sees the schedule and the events. The teacher sees everything a student sees, assigns tasks to a subject's students and manages the events. The admin also manages the users, the roles, the programs, the sections, the terms, the subjects and the activity log.
 
-The school data is stored in a SQLite file at `backend/data/student_task_tracker.db`, created on the first run. The tables cover the users, the profiles, the programs, the sections, the terms, the subjects, the weekly meetings, the enrollments, the tasks, the subtasks, the events and the activity logs. Dates are stored in UTC and shown in the time zone set by `App:TimeZoneId`. The first admin password comes from `Seed:AdminPassword`. When it is empty, a one time password is printed in the terminal on the first run.
+The school data is stored in a SQLite file at `backend/data/student_task_tracker.db`, created on the first run. The tables cover the users, the profiles, the programs, the sections, the terms, the subjects, the weekly meetings, the enrollments, the tasks, the subtasks, the events and the activity logs. Dates are stored in UTC and shown in the time zone set by `App:TimeZoneId`.
 
 The app is C# on .NET Razor Pages over SQLite through Entity Framework Core. The backend folder holds the web app, the database and the JSON API. The frontend folder is a Razor class library with the shared tag helpers, the icons, the design tokens, the styles and the scripts. The app listens on `http://0.0.0.0:5080`, and a JSON API sits under `/api` behind the session cookie.
 
@@ -59,7 +59,6 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 
 ### v1.1.0 (2026-12-06)
 
-- Removed the default admin password. It is now set by `Seed:AdminPassword` or generated on the first run.
 - Turning off a teacher or changing their role now clears their subjects.
 - Programs and sections that students still use can no longer be deleted.
 - Subjects can be open to one program and year, and students can only enroll in current term subjects they are open to.
