@@ -283,7 +283,10 @@ public static class MockData
                     SubjectId = subject.Id,
                     AssignedById = subject.TeacherId,
                     Title = $"{seed.Title} {subject.Code}",
-                    Description = $"{seed.Title} for {subject.Name}.",
+                    Description = seed.Type == WorkType.Exam
+                        ? $"Review the lessons covered so far in {subject.Name}. Bring a pen and your school ID."
+                        : $"Open the link and answer the {seed.Title.ToLowerInvariant()} for {subject.Name}. Mark this task done when you finish.",
+                    LinkUrl = seed.Type == WorkType.Exam ? null : $"https://example.com/{subject.Code.ToLowerInvariant()}/{seed.Type.ToString().ToLowerInvariant()}",
                     Type = seed.Type,
                     Priority = seed.Priority,
                     DueAtUtc = due,

@@ -16,6 +16,17 @@ public static class PageHelpers
     public static string Clip(string? value, int max) =>
         string.IsNullOrEmpty(value) ? "" : value.Length <= max ? value : value[..max];
 
+    public static string? SafeUrl(string? value)
+    {
+        var text = value?.Trim();
+        if (string.IsNullOrEmpty(text)) return null;
+        if (!text.Contains("://")) text = "https://" + text;
+        return Uri.TryCreate(text, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && !string.IsNullOrEmpty(uri.Host)
+            ? uri.AbsoluteUri : null;
+    }
+
     public static string? Clean(string? value)
     {
         var text = value?.Trim();

@@ -36,6 +36,9 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         [StringLength(2000, ErrorMessage = "Use 2000 characters or less.")]
         public string? Description { get; set; }
 
+        [StringLength(500, ErrorMessage = "Use 500 characters or less.")]
+        public string? LinkUrl { get; set; }
+
         public int? SubjectId { get; set; }
         public WorkType Type { get; set; } = WorkType.Assignment;
         public WorkPriority Priority { get; set; } = WorkPriority.Medium;
@@ -75,6 +78,7 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         {
             Title = task.Title,
             Description = task.Description,
+            LinkUrl = task.LinkUrl,
             SubjectId = task.SubjectId,
             Type = task.Type,
             Priority = task.Priority,
@@ -102,6 +106,8 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         }
         await LoadOptionsAsync(task?.SubjectId);
 
+        if (!string.IsNullOrWhiteSpace(Input.LinkUrl) && PageHelpers.SafeUrl(Input.LinkUrl) is null)
+            ModelState.AddModelError("Input.LinkUrl", "Enter a valid web link.");
         if (Input.SubjectId is not null && SubjectOptions.All(o => o.Value != Input.SubjectId.ToString()))
             ModelState.AddModelError("Input.SubjectId", "Pick a subject from the list.");
         if (Input.ReminderLocal is not null && Input.DueLocal is not null && Input.ReminderLocal >= Input.DueLocal)
@@ -122,6 +128,7 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
 
         task.Title = Input.Title.Trim();
         task.Description = PageHelpers.Clean(Input.Description);
+        task.LinkUrl = PageHelpers.SafeUrl(Input.LinkUrl);
         task.SubjectId = Input.SubjectId;
         task.Type = Input.Type;
         task.Priority = Input.Priority;

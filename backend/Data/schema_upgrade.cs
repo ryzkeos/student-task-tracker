@@ -14,6 +14,7 @@ public static class SchemaUpgrade
             AssignedById INTEGER NULL REFERENCES Users(Id) ON DELETE SET NULL,
             Title TEXT NOT NULL,
             Description TEXT NULL,
+            LinkUrl TEXT NULL,
             Type TEXT NOT NULL,
             Priority TEXT NOT NULL,
             DueAtUtc TEXT NOT NULL,
@@ -31,6 +32,8 @@ public static class SchemaUpgrade
         ("Profiles", "AvatarSize", "INTEGER NULL"),
         ("Subjects", "ProgramId", "INTEGER NULL REFERENCES Programs(Id) ON DELETE SET NULL"),
         ("Subjects", "YearLevel", "INTEGER NULL"),
+        ("ClassAssignments", "LinkUrl", "TEXT NULL"),
+        ("Tasks", "LinkUrl", "TEXT NULL"),
         ("Tasks", "ClassAssignmentId", "INTEGER NULL REFERENCES ClassAssignments(Id) ON DELETE SET NULL")
     };
 

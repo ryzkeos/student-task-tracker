@@ -108,6 +108,7 @@ public class ClassAssignment
     public AppUser? AssignedBy { get; set; }
     public string Title { get; set; } = "";
     public string? Description { get; set; }
+    public string? LinkUrl { get; set; }
     public WorkType Type { get; set; } = WorkType.Assignment;
     public WorkPriority Priority { get; set; } = WorkPriority.Medium;
     public DateTime DueAtUtc { get; set; }
@@ -124,6 +125,7 @@ public class TaskItem
     public Subject? Subject { get; set; }
     public string Title { get; set; } = "";
     public string? Description { get; set; }
+    public string? LinkUrl { get; set; }
     public WorkType Type { get; set; } = WorkType.Assignment;
     public WorkPriority Priority { get; set; } = WorkPriority.Medium;
     public WorkStatus Status { get; set; } = WorkStatus.Todo;

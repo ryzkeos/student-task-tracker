@@ -31,6 +31,9 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
         [StringLength(2000, ErrorMessage = "Use 2000 characters or less.")]
         public string? Description { get; set; }
 
+        [StringLength(500, ErrorMessage = "Use 500 characters or less.")]
+        public string? LinkUrl { get; set; }
+
         public WorkType Type { get; set; } = WorkType.Assignment;
         public WorkPriority Priority { get; set; } = WorkPriority.Medium;
 
@@ -52,6 +55,8 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
         await LoadOptionsAsync();
         if (Input.SubjectId is not null && SubjectOptions.All(o => o.Value != Input.SubjectId.ToString()))
             ModelState.AddModelError("Input.SubjectId", "Pick one of your subjects.");
+        if (!string.IsNullOrWhiteSpace(Input.LinkUrl) && PageHelpers.SafeUrl(Input.LinkUrl) is null)
+            ModelState.AddModelError("Input.LinkUrl", "Enter a valid web link.");
         if (!ModelState.IsValid) return Page();
 
         var studentIds = await db.Enrollments.AsNoTracking()
@@ -80,6 +85,7 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
             AssignedById = teacherId,
             Title = title,
             Description = PageHelpers.Clean(Input.Description),
+            LinkUrl = PageHelpers.SafeUrl(Input.LinkUrl),
             Type = Input.Type,
             Priority = Input.Priority,
             DueAtUtc = due,

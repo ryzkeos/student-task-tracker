@@ -28,6 +28,9 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
         [StringLength(2000, ErrorMessage = "Use 2000 characters or less.")]
         public string? Description { get; set; }
 
+        [StringLength(500, ErrorMessage = "Use 500 characters or less.")]
+        public string? LinkUrl { get; set; }
+
         public WorkType Type { get; set; } = WorkType.Assignment;
         public WorkPriority Priority { get; set; } = WorkPriority.Medium;
 
@@ -50,6 +53,7 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
         {
             Title = assignment.Title,
             Description = assignment.Description,
+            LinkUrl = assignment.LinkUrl,
             Type = assignment.Type,
             Priority = assignment.Priority,
             DueLocal = clock.ToLocal(assignment.DueAtUtc),
@@ -66,11 +70,14 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
 
         AssignmentId = id;
         SubjectName = $"{assignment.Subject?.Code} {assignment.Subject?.Name}".Trim();
+        if (!string.IsNullOrWhiteSpace(Input.LinkUrl) && PageHelpers.SafeUrl(Input.LinkUrl) is null)
+            ModelState.AddModelError("Input.LinkUrl", "Enter a valid web link.");
         if (!ModelState.IsValid) return Page();
 
         var now = clock.NowUtc;
         assignment.Title = Input.Title.Trim();
         assignment.Description = PageHelpers.Clean(Input.Description);
+        assignment.LinkUrl = PageHelpers.SafeUrl(Input.LinkUrl);
         assignment.Type = Input.Type;
         assignment.Priority = Input.Priority;
         assignment.DueAtUtc = clock.ToUtc(Input.DueLocal!.Value);
@@ -81,6 +88,7 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
         {
             task.Title = assignment.Title;
             task.Description = assignment.Description;
+            task.LinkUrl = assignment.LinkUrl;
             task.Type = assignment.Type;
             task.Priority = assignment.Priority;
             task.DueAtUtc = assignment.DueAtUtc;

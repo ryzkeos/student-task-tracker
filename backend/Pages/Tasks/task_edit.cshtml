@@ -25,6 +25,7 @@
         <form method="post">
             <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
             <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="4" max-length="2000" />
+            <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
             <div class="field_row">
                 <ui-field asp-for="Input.SubjectId" label="Subject" items="Model.SubjectOptions" />
                 <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />

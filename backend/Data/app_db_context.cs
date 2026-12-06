@@ -91,6 +91,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.Description).HasMaxLength(2000);
+            e.Property(x => x.LinkUrl).HasMaxLength(500);
             e.Property(x => x.Type).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.Priority).HasConversion<string>().HasMaxLength(16);
             e.HasIndex(x => x.SubjectId);
@@ -103,6 +104,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(x => x.ClassAssignment).WithMany().HasForeignKey(x => x.ClassAssignmentId).OnDelete(DeleteBehavior.SetNull);
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.Description).HasMaxLength(2000);
+            e.Property(x => x.LinkUrl).HasMaxLength(500);
             e.Property(x => x.Type).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.Priority).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);

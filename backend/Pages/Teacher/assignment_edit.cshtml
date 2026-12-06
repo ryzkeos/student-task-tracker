@@ -17,7 +17,8 @@
                 <ui-field asp-for="Input.Priority" label="Priority" items="Model.PriorityOptions" />
             </div>
             <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
-            <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="4" max-length="2000" />
+            <ui-field asp-for="Input.Description" label="Instructions" type="textarea" rows="4" max-length="2000" />
+            <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
             <div class="field_row">
                 <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
                 <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />

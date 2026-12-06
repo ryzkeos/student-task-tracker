@@ -60,6 +60,7 @@ public class TaskService(AppDbContext db, AppClock clock)
             AssignedById = assignment.AssignedById,
             Title = assignment.Title,
             Description = assignment.Description,
+            LinkUrl = assignment.LinkUrl,
             Type = assignment.Type,
             Priority = assignment.Priority,
             Status = WorkStatus.Todo,
