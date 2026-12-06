@@ -73,10 +73,18 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
         }
         else if (!await db.Enrollments.AnyAsync(e => e.StudentId == userId && e.SubjectId == id))
         {
-            db.Enrollments.Add(new Enrollment { StudentId = userId, SubjectId = id, EnrolledAtUtc = DateTime.UtcNow });
+            var now = DateTime.UtcNow;
+            db.Enrollments.Add(new Enrollment { StudentId = userId, SubjectId = id, EnrolledAtUtc = now });
+
+            var open = await db.ClassAssignments.AsNoTracking().Where(a => a.SubjectId == id && a.DueAtUtc >= now).ToListAsync();
+            var have = (await db.Tasks.AsNoTracking().Where(t => t.OwnerId == userId && t.ClassAssignmentId != null)
+                .Select(t => t.ClassAssignmentId!.Value).ToListAsync()).ToHashSet();
+            var caught = open.Where(a => !have.Contains(a.Id)).ToList();
+            foreach (var assignment in caught) db.Tasks.Add(TaskService.ForStudent(assignment, userId, now));
+
             await db.SaveChangesAsync();
             await logger.LogAsync(userId, "Enroll", "Subject", id);
-            TempData["toast"] = "You are enrolled.";
+            TempData["toast"] = caught.Count > 0 ? $"You are enrolled. {caught.Count} class tasks were added." : "You are enrolled.";
         }
         return LocalRedirect(PageHelpers.BackTo(Request, "/subjects"));
     }
