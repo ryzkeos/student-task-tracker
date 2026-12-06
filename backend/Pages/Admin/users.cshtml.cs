@@ -51,10 +51,11 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         if (user.Role == UserRole.Admin && role != UserRole.Admin && await db.Users.CountAsync(u => u.Role == UserRole.Admin && u.IsActive) <= 1)
             return Fail("Keep at least one active admin.");
 
+        var released = user.Role == UserRole.Teacher && role != UserRole.Teacher ? await ReleaseSubjectsAsync(id) : 0;
         user.Role = role;
         await db.SaveChangesAsync();
         await logger.LogAsync(User.Id(), "ChangeRole", "User", id, role.ToString());
-        TempData["toast"] = "Role updated.";
+        TempData["toast"] = released > 0 ? $"Role updated. {released} subjects now have no teacher." : "Role updated.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
     }
 
@@ -66,10 +67,12 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         if (!active && user.Role == UserRole.Admin && await db.Users.CountAsync(u => u.Role == UserRole.Admin && u.IsActive) <= 1)
             return Fail("Keep at least one active admin.");
 
+        var released = !active && user.Role == UserRole.Teacher ? await ReleaseSubjectsAsync(id) : 0;
         user.IsActive = active;
         await db.SaveChangesAsync();
         await logger.LogAsync(User.Id(), active ? "Activate" : "Deactivate", "User", id);
-        TempData["toast"] = active ? "Account turned on." : "Account turned off.";
+        TempData["toast"] = active ? "Account turned on."
+            : released > 0 ? $"Account turned off. {released} subjects now have no teacher." : "Account turned off.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
     }
 
@@ -100,6 +103,9 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         TempData["toast"] = "User deleted.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
     }
+
+    private Task<int> ReleaseSubjectsAsync(int teacherId) =>
+        db.Subjects.Where(s => s.TeacherId == teacherId).ExecuteUpdateAsync(s => s.SetProperty(x => x.TeacherId, (int?)null));
 
     private IActionResult Fail(string message)
     {
