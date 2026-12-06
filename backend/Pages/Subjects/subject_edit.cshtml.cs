@@ -23,6 +23,8 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
     public List<ClassMeeting> Meetings { get; private set; } = new();
     public List<SelectListItem> TermOptions { get; private set; } = new();
     public List<SelectListItem> TeacherOptions { get; private set; } = new();
+    public List<SelectListItem> ProgramOptions { get; private set; } = new();
+    public List<SelectListItem> YearOptions { get; private set; } = new();
     public List<SelectListItem> ColorOptions { get; } = SelectOptions.Colors();
     public List<SelectListItem> DayOptions { get; } = SelectOptions.Days();
 
@@ -47,6 +49,8 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         public string? Description { get; set; }
 
         public int? TeacherId { get; set; }
+        public int? ProgramId { get; set; }
+        public int? YearLevel { get; set; }
     }
 
     public class MeetingInput
@@ -73,7 +77,9 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
                 Units = subject.Units,
                 Color = subject.Color,
                 Description = subject.Description,
-                TeacherId = subject.TeacherId
+                TeacherId = subject.TeacherId,
+                ProgramId = subject.ProgramId,
+                YearLevel = subject.YearLevel
             };
         }
         await LoadOptionsAsync();
@@ -103,6 +109,10 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
             ModelState.AddModelError("Input.Color", "Pick a color from the list.");
         if (Input.TeacherId is not null && TeacherOptions.All(o => o.Value != Input.TeacherId.ToString()))
             ModelState.AddModelError("Input.TeacherId", "Pick a teacher from the list.");
+        if (Input.ProgramId is not null && ProgramOptions.All(o => o.Value != Input.ProgramId.ToString()))
+            ModelState.AddModelError("Input.ProgramId", "Pick a program from the list.");
+        if (Input.YearLevel is not null && YearOptions.All(o => o.Value != Input.YearLevel.ToString()))
+            ModelState.AddModelError("Input.YearLevel", "Pick a year from the list.");
 
         if (!ModelState.IsValid) return Page();
 
@@ -118,6 +128,8 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         subject.Color = Input.Color;
         subject.Description = PageHelpers.Clean(Input.Description);
         subject.TeacherId = Input.TeacherId;
+        subject.ProgramId = Input.ProgramId;
+        subject.YearLevel = Input.YearLevel;
         await db.SaveChangesAsync();
         await logger.LogAsync(User.Id(), id is null ? "Create" : "Update", "Subject", subject.Id, subject.Code);
 
@@ -175,5 +187,9 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
             .OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToListAsync();
         TeacherOptions = new() { new SelectListItem("Not Assigned", "") };
         TeacherOptions.AddRange(teachers.Select(t => new SelectListItem($"{t.LastName}, {t.FirstName}", t.Id.ToString())));
+        ProgramOptions = await SelectOptions.ProgramsAsync(db, false);
+        ProgramOptions.Insert(0, new SelectListItem("Any Program", ""));
+        YearOptions = SelectOptions.Years();
+        YearOptions.Insert(0, new SelectListItem("Any Year", ""));
     }
 }

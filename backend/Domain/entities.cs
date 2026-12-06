@@ -71,6 +71,9 @@ public class Subject
     public string? Description { get; set; }
     public int? TeacherId { get; set; }
     public AppUser? Teacher { get; set; }
+    public int? ProgramId { get; set; }
+    public AcademicProgram? Program { get; set; }
+    public int? YearLevel { get; set; }
     public List<ClassMeeting> Meetings { get; set; } = new();
     public List<Enrollment> Enrollments { get; set; } = new();
 }

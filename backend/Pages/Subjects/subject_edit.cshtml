@@ -21,6 +21,10 @@
                 <ui-field asp-for="Input.TeacherId" label="Teacher" items="Model.TeacherOptions" />
             </div>
             <div class="field_row">
+                <ui-field asp-for="Input.ProgramId" label="Open To Program" items="Model.ProgramOptions" />
+                <ui-field asp-for="Input.YearLevel" label="Open To Year" items="Model.YearOptions" />
+            </div>
+            <div class="field_row">
                 <ui-field asp-for="Input.Units" label="Units" type="number" min="1" max="12" input-mode="numeric" />
                 <ui-field asp-for="Input.Color" label="Color" items="Model.ColorOptions" />
             </div>

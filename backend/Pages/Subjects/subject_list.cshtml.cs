@@ -21,7 +21,7 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
 
     public bool HasFilters { get; private set; }
 
-    public record SubjectRow(Subject Subject, int StudentCount, bool IsEnrolled);
+    public record SubjectRow(Subject Subject, int StudentCount, bool IsEnrolled, bool CanJoin);
 
     public List<SubjectRow> Rows { get; private set; } = new();
     public List<SelectListItem> TermOptions { get; private set; } = new();
@@ -39,7 +39,7 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
 
         var userId = User.Id();
         var query = db.Subjects.AsNoTracking()
-            .Include(s => s.Teacher).Include(s => s.Meetings)
+            .Include(s => s.Teacher).Include(s => s.Term).Include(s => s.Meetings)
             .Where(s => s.TermId == Filter.TermId);
         var q = Filter.Q?.Trim();
         if (!string.IsNullOrEmpty(q))
@@ -52,17 +52,24 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
         var mine = (await db.Enrollments.AsNoTracking().Where(e => e.StudentId == userId && ids.Contains(e.SubjectId))
             .Select(e => e.SubjectId).ToListAsync()).ToHashSet();
 
-        Rows = subjects.Select(s => new SubjectRow(s, counts.GetValueOrDefault(s.Id), mine.Contains(s.Id))).ToList();
+        var profile = CanEnroll ? await db.Profiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId) : null;
+        Rows = subjects.Select(s => new SubjectRow(s, counts.GetValueOrDefault(s.Id), mine.Contains(s.Id), IsOpenFor(s, profile))).ToList();
     }
 
     public async Task<IActionResult> OnPostEnrollAsync(int id)
     {
         if (!CanEnroll) return Forbid();
         var userId = User.Id();
-        if (!await db.Subjects.AnyAsync(s => s.Id == id))
+        var subject = await db.Subjects.AsNoTracking().Include(s => s.Term).FirstOrDefaultAsync(s => s.Id == id);
+        if (subject is null)
         {
             TempData["toast_kind"] = "error";
             TempData["toast"] = "That subject was not found.";
+        }
+        else if (!IsOpenFor(subject, await db.Profiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId)))
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "This subject is not open for your program or year.";
         }
         else if (!await db.Enrollments.AnyAsync(e => e.StudentId == userId && e.SubjectId == id))
         {
@@ -102,6 +109,11 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
         }
         return LocalRedirect(PageHelpers.BackTo(Request, "/subjects"));
     }
+
+    private static bool IsOpenFor(Subject subject, UserProfile? profile) =>
+        subject.Term is { IsCurrent: true }
+        && (subject.ProgramId is null || subject.ProgramId == profile?.ProgramId)
+        && (subject.YearLevel is null || subject.YearLevel == profile?.YearLevel);
 
     public string MeetingSummary(Subject subject)
     {
