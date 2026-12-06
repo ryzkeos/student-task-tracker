@@ -78,7 +78,7 @@
                                     <ui-button type="submit" variant="ghost" icon="@(done ? "check_circle" : "circle")" icon-only="true">@(done ? "Mark As To Do" : "Mark As Done")</ui-button>
                                 </form>
                             </td>
-                            <td class="cell_truncate" title="@task.Title"><a href="/tasks/edit/@task.Id">@task.Title</a></td>
+                            <td class="cell_truncate" title="@task.Title"><a href="/tasks/@task.Id">@task.Title</a></td>
                             <td class="cell_truncate">
                                 @if (task.Subject is not null)
                                 {

@@ -48,7 +48,7 @@
                 <div class="line_list">
                     @foreach (var task in Model.DueSoon)
                     {
-                        <a class="line_item line_item_link" href="/tasks/edit/@task.Id" title="@task.Title">
+                        <a class="line_item line_item_link" href="/tasks/@task.Id" title="@task.Title">
                             <span class="line_item_text">@task.Title</span>
                             <span class="line_item_meta">@Clock.DateTimeText(task.DueAtUtc)</span>
                         </a>
@@ -68,7 +68,7 @@
                 <div class="line_list">
                     @foreach (var task in Model.Overdue)
                     {
-                        <a class="line_item line_item_link" href="/tasks/edit/@task.Id" title="@task.Title">
+                        <a class="line_item line_item_link" href="/tasks/@task.Id" title="@task.Title">
                             <span class="line_item_text">@task.Title</span>
                             <span class="line_item_meta">@Clock.DateTimeText(task.DueAtUtc)</span>
                         </a>

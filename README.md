@@ -70,3 +70,9 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 
 - Kept the default admin as admin@local.com with admin777 for presentations.
 - Expanded `npm run seed:info` to 3 programs, 17 subjects open to a program and year, 6 teachers, 40 students, class assignments with progress, personal tasks, 10 events and a fuller activity log.
+
+### v1.2.0 (2026-12-06)
+
+- Added a task page that opens first, with the instructions, the link, the details, the status buttons and the subtasks. The edit form is one click away.
+- Teachers can now add instructions and a web link when they assign a task. Editing an assignment updates the link for every student.
+- Students can add a link to their own tasks.

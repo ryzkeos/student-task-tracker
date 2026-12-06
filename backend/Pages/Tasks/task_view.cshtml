@@ -1,0 +1,101 @@
+@page "/tasks/{id:int}"
+@model TaskViewModel
+@{
+    var task = Model.Item;
+    var late = task.Status != WorkStatus.Done && task.DueAtUtc < Clock.NowUtc;
+    ViewData["Title"] = task.Title;
+}
+
+<div class="page_stack">
+    <ui-page-head title="@task.Title" subtitle="@(task.Subject is null ? "No subject" : $"{task.Subject.Code} {task.Subject.Name}")">
+        <ui-button href="/tasks" variant="secondary" icon="back">Back</ui-button>
+        <ui-button href="/tasks/edit/@task.Id" variant="secondary" icon="edit" short-label="Edit">Edit Task</ui-button>
+    </ui-page-head>
+
+    @if (task.AssignedBy is not null)
+    {
+        <div class="banner"><ui-icon name="send"></ui-icon><span>Assigned by @task.AssignedBy.FullName</span></div>
+    }
+
+    <section class="card" aria-label="Instructions">
+        <ui-section-head title="Instructions"><span>@SelectOptions.Humanize(task.Type.ToString())</span></ui-section-head>
+        @if (string.IsNullOrWhiteSpace(task.Description))
+        {
+            <p>No instructions were added.</p>
+        }
+        else
+        {
+            <p style="white-space:pre-wrap">@task.Description</p>
+        }
+        @if (Model.Link is not null)
+        {
+            <ui-row justify="evenly">
+                <ui-button href="@Model.Link" target="_blank" rel="noopener noreferrer" variant="primary" icon="send">Open Link</ui-button>
+            </ui-row>
+            <p class="line_item_meta">@Model.LinkHost</p>
+        }
+    </section>
+
+    <section class="card" aria-label="Task details">
+        <ui-section-head title="Details">
+            <ui-chip kind="@TaskListModel.StatusKind(task.Status)" icon="@TaskListModel.StatusIcon(task.Status)">@SelectOptions.Humanize(task.Status.ToString())</ui-chip>
+        </ui-section-head>
+        <dl class="detail_list">
+            <div class="detail_row"><dt>Due</dt><dd>@Clock.DateTimeText(task.DueAtUtc)@(late ? " (Late)" : "")</dd></div>
+            <div class="detail_row"><dt>Priority</dt><dd><ui-chip kind="@TaskListModel.PriorityKind(task.Priority)">@task.Priority.ToString()</ui-chip></dd></div>
+            @if (task.ReminderAtUtc is not null)
+            {
+                <div class="detail_row"><dt>Reminder</dt><dd>@Clock.DateTimeText(task.ReminderAtUtc)</dd></div>
+            }
+            @if (task.EstimatedMinutes is not null)
+            {
+                <div class="detail_row"><dt>Estimated</dt><dd>@task.EstimatedMinutes minutes</dd></div>
+            }
+            @if (task.MaxScore is not null)
+            {
+                <div class="detail_row"><dt>Score</dt><dd>@(task.Score is null ? "Not graded" : Clock.Number(task.Score)) of @Clock.Number(task.MaxScore)</dd></div>
+            }
+        </dl>
+        <ui-row justify="evenly">
+            @if (task.Status == WorkStatus.Todo)
+            {
+                <form method="post" asp-page-handler="Status" asp-route-id="@task.Id" class="inline_form">
+                    <input type="hidden" name="status" value="InProgress" />
+                    <ui-button type="submit" variant="secondary" icon="clock">Start</ui-button>
+                </form>
+            }
+            @if (task.Status != WorkStatus.Done)
+            {
+                <form method="post" asp-page-handler="Status" asp-route-id="@task.Id" class="inline_form">
+                    <input type="hidden" name="status" value="Done" />
+                    <ui-button type="submit" variant="primary" icon="check">Mark As Done</ui-button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Status" asp-route-id="@task.Id" class="inline_form">
+                    <input type="hidden" name="status" value="InProgress" />
+                    <ui-button type="submit" variant="secondary" icon="back">Reopen</ui-button>
+                </form>
+            }
+        </ui-row>
+    </section>
+
+    @if (Model.Subtasks.Count > 0)
+    {
+        <section class="card" aria-label="Subtasks">
+            <ui-section-head title="Subtasks"><span>@Model.Subtasks.Count(s => s.IsDone) of @Model.Subtasks.Count done</span></ui-section-head>
+            <div class="line_list">
+                @foreach (var sub in Model.Subtasks)
+                {
+                    <div class="line_item">
+                        <span class="line_item_text" title="@sub.Title">@(sub.IsDone ? "Done: " : "")@sub.Title</span>
+                        <form method="post" asp-page-handler="ToggleSubtask" asp-route-id="@task.Id" asp-route-subtaskId="@sub.Id" class="inline_form">
+                            <ui-button type="submit" variant="ghost" icon="@(sub.IsDone ? "check_circle" : "circle")" icon-only="true">@(sub.IsDone ? "Mark Subtask Open" : "Mark Subtask Done")</ui-button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>
