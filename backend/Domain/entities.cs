@@ -99,6 +99,22 @@ public class Enrollment
     public DateTime EnrolledAtUtc { get; set; }
 }
 
+public class ClassAssignment
+{
+    public int Id { get; set; }
+    public int SubjectId { get; set; }
+    public Subject? Subject { get; set; }
+    public int? AssignedById { get; set; }
+    public AppUser? AssignedBy { get; set; }
+    public string Title { get; set; } = "";
+    public string? Description { get; set; }
+    public WorkType Type { get; set; } = WorkType.Assignment;
+    public WorkPriority Priority { get; set; } = WorkPriority.Medium;
+    public DateTime DueAtUtc { get; set; }
+    public double? MaxScore { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+}
+
 public class TaskItem
 {
     public int Id { get; set; }
@@ -118,6 +134,8 @@ public class TaskItem
     public double? MaxScore { get; set; }
     public int? AssignedById { get; set; }
     public AppUser? AssignedBy { get; set; }
+    public int? ClassAssignmentId { get; set; }
+    public ClassAssignment? ClassAssignment { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
     public DateTime? CompletedAtUtc { get; set; }

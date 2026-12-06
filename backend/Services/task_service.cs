@@ -51,6 +51,28 @@ public class TaskService(AppDbContext db, AppClock clock)
         task.CompletedAtUtc = status == WorkStatus.Done ? (task.CompletedAtUtc ?? clock.NowUtc) : null;
     }
 
+    public static TaskItem ForStudent(ClassAssignment assignment, int studentId, DateTime nowUtc)
+    {
+        var task = new TaskItem
+        {
+            OwnerId = studentId,
+            SubjectId = assignment.SubjectId,
+            AssignedById = assignment.AssignedById,
+            Title = assignment.Title,
+            Description = assignment.Description,
+            Type = assignment.Type,
+            Priority = assignment.Priority,
+            Status = WorkStatus.Todo,
+            DueAtUtc = assignment.DueAtUtc,
+            MaxScore = assignment.MaxScore,
+            CreatedAtUtc = nowUtc,
+            UpdatedAtUtc = nowUtc
+        };
+        if (assignment.Id == 0) task.ClassAssignment = assignment;
+        else task.ClassAssignmentId = assignment.Id;
+        return task;
+    }
+
     public Task<List<Subject>> SubjectsForAsync(int userId, UserRole role) =>
         role switch
         {

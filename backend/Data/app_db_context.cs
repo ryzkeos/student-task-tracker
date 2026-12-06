@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Subject> Subjects => Set<Subject>();
     public DbSet<ClassMeeting> Meetings => Set<ClassMeeting>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<ClassAssignment> ClassAssignments => Set<ClassAssignment>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<SubtaskItem> Subtasks => Set<SubtaskItem>();
     public DbSet<SchoolEvent> Events => Set<SchoolEvent>();
@@ -86,8 +87,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(x => x.Subject).WithMany(x => x.Enrollments).HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        b.Entity<ClassAssignment>(e =>
+        {
+            e.Property(x => x.Title).HasMaxLength(160);
+            e.Property(x => x.Description).HasMaxLength(2000);
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Priority).HasConversion<string>().HasMaxLength(16);
+            e.HasIndex(x => x.SubjectId);
+            e.HasOne(x => x.Subject).WithMany().HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.AssignedBy).WithMany().HasForeignKey(x => x.AssignedById).OnDelete(DeleteBehavior.SetNull);
+        });
+
         b.Entity<TaskItem>(e =>
         {
+            e.HasOne(x => x.ClassAssignment).WithMany().HasForeignKey(x => x.ClassAssignmentId).OnDelete(DeleteBehavior.SetNull);
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.Description).HasMaxLength(2000);
             e.Property(x => x.Type).HasConversion<string>().HasMaxLength(16);

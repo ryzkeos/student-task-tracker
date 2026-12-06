@@ -66,26 +66,22 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
         var now = clock.NowUtc;
         var due = clock.ToUtc(Input.DueLocal!.Value);
         var teacherId = User.Id();
-        foreach (var studentId in studentIds)
+        var assignment = new ClassAssignment
         {
-            db.Tasks.Add(new TaskItem
-            {
-                OwnerId = studentId,
-                SubjectId = Input.SubjectId,
-                AssignedById = teacherId,
-                Title = Input.Title.Trim(),
-                Description = PageHelpers.Clean(Input.Description),
-                Type = Input.Type,
-                Priority = Input.Priority,
-                Status = WorkStatus.Todo,
-                DueAtUtc = due,
-                MaxScore = Input.MaxScore,
-                CreatedAtUtc = now,
-                UpdatedAtUtc = now
-            });
-        }
+            SubjectId = Input.SubjectId!.Value,
+            AssignedById = teacherId,
+            Title = Input.Title.Trim(),
+            Description = PageHelpers.Clean(Input.Description),
+            Type = Input.Type,
+            Priority = Input.Priority,
+            DueAtUtc = due,
+            MaxScore = Input.MaxScore,
+            CreatedAtUtc = now
+        };
+        db.ClassAssignments.Add(assignment);
+        foreach (var studentId in studentIds) db.Tasks.Add(TaskService.ForStudent(assignment, studentId, now));
         await db.SaveChangesAsync();
-        await logger.LogAsync(teacherId, "Assign", "Task", null, $"{Input.Title.Trim()} to {studentIds.Count} students");
+        await logger.LogAsync(teacherId, "Assign", "Assignment", assignment.Id, $"{assignment.Title} to {studentIds.Count} students");
 
         TempData["toast"] = $"Task sent to {studentIds.Count} {(studentIds.Count == 1 ? "student" : "students")}.";
         return LocalRedirect("/teacher/assign");
