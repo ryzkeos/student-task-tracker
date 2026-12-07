@@ -124,3 +124,9 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 - Teachers can only edit and delete the events they created.
 - A section must match its program and year on the sign up and profile pages.
 - The API is same origin unless `Cors:AllowedOrigins` is set, and responses carry security headers.
+
+### v1.4.1 (2026-12-07)
+
+- Task lists show your own tasks first, then teacher tasks, then admin tasks.
+- Resetting or changing a password signs the account out of its other sessions.
+- The profile page now shows your role, and for students the program, year, section and each subject with its teacher. Teachers see their sections, subjects and student counts. Admins see school totals.

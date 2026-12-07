@@ -56,4 +56,70 @@
             </form>
         </section>
     </ui-row>
+
+    <section class="card" aria-label="Role and classes">
+        <ui-section-head title="Role And Classes"></ui-section-head>
+        <p>@Model.RoleNote</p>
+        @if (Model.IsStudent)
+        {
+            <p>
+                <strong>Program:</strong> @(Model.ProgramName ?? "Not Set")<br />
+                <strong>Year Level:</strong> @(Model.YearLevelValue?.ToString() ?? "Not Set")<br />
+                <strong>Section:</strong> @(Model.SectionName ?? "Not Set")
+            </p>
+            if (Model.Classes.Count == 0)
+            {
+                <p>You are not enrolled in any subject yet.</p>
+            }
+            else
+            {
+                <ui-table-wrapper label="My classes">
+                    <table class="data_table">
+                        <thead><tr><th>Subject</th><th>Section</th><th>Teacher</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Classes)
+                            {
+                                <tr><td>@row.Subject</td><td>@row.Section</td><td>@row.Teachers</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </ui-table-wrapper>
+            }
+        }
+        else if (User.Role() == UserRole.Teacher)
+        {
+            if (Model.Teaching.Count == 0)
+            {
+                <p>The admin has not given you a class yet.</p>
+            }
+            else
+            {
+                <ui-table-wrapper label="My teaching load">
+                    <table class="data_table">
+                        <thead><tr><th>Section</th><th>Subjects</th><th>Students</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Teaching)
+                            {
+                                <tr><td>@row.Section</td><td>@row.Subjects</td><td>@row.Students</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </ui-table-wrapper>
+            }
+        }
+        else
+        {
+            <ui-table-wrapper label="School totals">
+                <table class="data_table">
+                    <thead><tr><th>Item</th><th>Count</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.AdminStats)
+                        {
+                            <tr><td>@row.Label</td><td>@row.Count</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </ui-table-wrapper>
+        }
+    </section>
 </div>

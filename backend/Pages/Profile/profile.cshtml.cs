@@ -30,6 +30,18 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
     public string AvatarSizeText { get; private set; } = "";
     public string? AvatarPath { get; private set; }
 
+    public record ClassRow(string Subject, string Section, string Teachers);
+    public record TeachingRow(string Section, string Subjects, int Students);
+    public record StatRow(string Label, int Count);
+
+    public string RoleNote { get; private set; } = "";
+    public string? ProgramName { get; private set; }
+    public string? SectionName { get; private set; }
+    public int? YearLevelValue { get; private set; }
+    public List<ClassRow> Classes { get; private set; } = new();
+    public List<TeachingRow> Teaching { get; private set; } = new();
+    public List<StatRow> AdminStats { get; private set; } = new();
+
     public class ProfileInput
     {
         [Required(ErrorMessage = "Enter your first name.")]
@@ -279,5 +291,66 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
         Sections = await SelectOptions.SectionsAsync(db);
         Years = SelectOptions.Years();
         Years.Insert(0, new SelectListItem("None", ""));
+        await LoadOverviewAsync(user);
+    }
+
+    private async Task LoadOverviewAsync(AppUser user)
+    {
+        RoleNote = user.Role switch
+        {
+            UserRole.Admin => "You manage users, programs, sections, terms, subjects, teaching loads and the activity log. You can send tasks to a class, a section or teachers.",
+            UserRole.Teacher => "You teach the classes below and send tasks only to them. You also have your own tasks and tasks from the admin.",
+            _ => "You have your own tasks, tasks from your teachers and tasks from the admin. You only get class tasks for your own section."
+        };
+
+        if (user.Role == UserRole.Student)
+        {
+            var profile = user.Profile;
+            var sectionId = profile?.SectionId;
+            var section = sectionId is null ? null
+                : await db.Sections.AsNoTracking().Include(s => s.Program).FirstOrDefaultAsync(s => s.Id == sectionId);
+            SectionName = section is null ? null : PageHelpers.SectionLabel(section);
+            YearLevelValue = profile?.YearLevel;
+            ProgramName = profile?.ProgramId is int programId
+                ? await db.Programs.AsNoTracking().Where(p => p.Id == programId).Select(p => p.Name).FirstOrDefaultAsync()
+                : null;
+
+            var subjects = await db.Subjects.AsNoTracking().Include(s => s.Teacher)
+                .Where(s => s.Enrollments.Any(e => e.StudentId == user.Id))
+                .OrderBy(s => s.Code).ToListAsync();
+            var ids = subjects.Select(s => s.Id).ToList();
+            var loads = await db.TeachingLoads.AsNoTracking().Include(l => l.Teacher)
+                .Where(l => ids.Contains(l.SubjectId) && l.SectionId == sectionId).ToListAsync();
+            Classes = subjects.Select(s =>
+            {
+                var names = loads.Where(l => l.SubjectId == s.Id && l.Teacher is not null)
+                    .Select(l => l.Teacher!.FullName).Distinct().ToList();
+                if (names.Count == 0 && s.Teacher is not null) names.Add(s.Teacher.FullName);
+                return new ClassRow($"{s.Code} {s.Name}", SectionName ?? "No Section", names.Count == 0 ? "No Teacher Yet" : string.Join(", ", names));
+            }).ToList();
+        }
+        else if (user.Role == UserRole.Teacher)
+        {
+            var loads = await tasks.LoadsForAsync(user.Id);
+            foreach (var group in loads.GroupBy(l => l.SectionId))
+            {
+                var students = new HashSet<int>();
+                foreach (var load in group) students.UnionWith(await tasks.StudentIdsAsync(load.SubjectId, load.SectionId));
+                var names = group.Select(l => $"{l.Subject?.Code} {l.Subject?.Name}".Trim());
+                Teaching.Add(new TeachingRow(PageHelpers.SectionLabel(group.First().Section), string.Join(", ", names), students.Count));
+            }
+        }
+        else
+        {
+            AdminStats = new()
+            {
+                new("Admins", await db.Users.CountAsync(u => u.Role == UserRole.Admin && u.IsActive)),
+                new("Teachers", await db.Users.CountAsync(u => u.Role == UserRole.Teacher && u.IsActive)),
+                new("Students", await db.Users.CountAsync(u => u.Role == UserRole.Student && u.IsActive)),
+                new("Programs", await db.Programs.CountAsync()),
+                new("Sections", await db.Sections.CountAsync()),
+                new("Subjects", await db.Subjects.CountAsync())
+            };
+        }
     }
 }
