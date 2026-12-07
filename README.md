@@ -81,3 +81,7 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 
 - Fixed the role select on the users table, which cut the role name down to its first letters.
 - Chip text now stays inside its pill.
+
+### v1.2.2 (2026-12-07)
+
+- The profile save now ignores the password form's checks and shows an error when it cannot save, so it no longer fails silently.

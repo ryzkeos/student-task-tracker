@@ -95,7 +95,7 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
 
     public async Task<IActionResult> OnPostSaveAsync()
     {
-        foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Password.")).ToList()) ModelState.Remove(key);
+        KeepOnly("Input");
 
         var user = await LoadUserAsync();
         if (user is null) return NotFound();
@@ -108,7 +108,12 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
             ModelState.AddModelError("Input.ProgramId", "Pick a program from the list.");
         if (Input.SectionId is not null && !await db.Sections.AnyAsync(s => s.Id == Input.SectionId))
             ModelState.AddModelError("Input.SectionId", "Pick a section from the list.");
-        if (!ModelState.IsValid) return Page();
+        if (!ModelState.IsValid)
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "Profile not saved. Check the fields and try again.";
+            return Page();
+        }
 
         user.FirstName = Input.FirstName.Trim();
         user.MiddleName = PageHelpers.Clean(Input.MiddleName);
@@ -123,7 +128,16 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
             user.Profile.SectionId = Input.SectionId;
             user.Profile.YearLevel = Input.YearLevel;
         }
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "The profile could not be saved. Try again.";
+            return Page();
+        }
         await logger.LogAsync(user.Id, "Update", "Profile", user.Id);
 
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Build(user));
@@ -133,7 +147,7 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
 
     public async Task<IActionResult> OnPostPasswordAsync()
     {
-        foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Input.")).ToList()) ModelState.Remove(key);
+        KeepOnly("Password");
 
         var user = await LoadUserAsync();
         if (user is null) return NotFound();
@@ -218,6 +232,12 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Build(user));
         TempData["toast"] = "Photo removed.";
         return LocalRedirect("/profile");
+    }
+
+    private void KeepOnly(string owner)
+    {
+        var stale = ModelState.Keys.Where(k => k != owner && !k.StartsWith(owner + ".")).ToList();
+        foreach (var key in stale) ModelState.Remove(key);
     }
 
     private Task<AppUser?> LoadUserAsync() =>
