@@ -11,7 +11,7 @@
 
     <section class="card" aria-label="Assignment details">
         <form method="post">
-            <p>@Model.SubjectName</p>
+            <ui-section-head title="@Model.SubjectName" level="h3"><span>Subject</span></ui-section-head>
             <div class="field_row">
                 <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
                 <ui-field asp-for="Input.Priority" label="Priority" items="Model.PriorityOptions" />

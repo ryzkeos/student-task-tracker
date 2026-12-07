@@ -99,3 +99,7 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 
 - Added a student progress page for each assignment, with who is done, started or waiting, the finish time and the section.
 - Teachers grade finished work there. Students see the score on their task page.
+
+### v1.3.3 (2026-12-07)
+
+- Fixed the subject name sitting under the Type field on the edit assignment page. It is now a proper heading above the form.
