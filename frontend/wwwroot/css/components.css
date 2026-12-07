@@ -1277,10 +1277,6 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
   min-width: 6.5rem;
 }
 
-.row > .inline_form {
-  flex: 0 0 auto;
-}
-
 .actions_row {
   flex-wrap: nowrap;
   justify-content: center;
