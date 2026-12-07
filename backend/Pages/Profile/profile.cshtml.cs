@@ -183,6 +183,7 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
         user.PasswordHash = passwords.Hash(Password.New);
         await db.SaveChangesAsync();
         await logger.LogAsync(user.Id, "ChangePassword", "User", user.Id);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Build(user));
         TempData["toast"] = "Password changed.";
         return LocalRedirect("/profile");
     }

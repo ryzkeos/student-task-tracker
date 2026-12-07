@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using StudentTaskTracker.Domain;
 
@@ -30,6 +32,9 @@ public static class UserClaims
         return parts.Length == 1 ? first.ToString() : $"{first}{char.ToUpperInvariant(parts[^1][0])}";
     }
 
+    public static string Stamp(string passwordHash) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(passwordHash)))[..16];
+
     public static ClaimsPrincipal Build(AppUser user)
     {
         var claims = new List<Claim>
@@ -37,7 +42,8 @@ public static class UserClaims
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.FullName),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, user.Role.ToString())
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new("stamp", Stamp(user.PasswordHash))
         };
         if (!string.IsNullOrEmpty(user.Profile?.AvatarFileName)) claims.Add(new Claim("avatar", user.Profile.AvatarFileName));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));

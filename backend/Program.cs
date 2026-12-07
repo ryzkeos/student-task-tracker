@@ -60,7 +60,10 @@ builder.Services
             var id = context.Principal?.Id() ?? 0;
             var role = context.Principal?.Role() ?? UserRole.Student;
             var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-            var valid = await db.Users.AsNoTracking().AnyAsync(u => u.Id == id && u.IsActive && u.Role == role);
+            var stamp = context.Principal?.FindFirst("stamp")?.Value;
+            var hash = await db.Users.AsNoTracking().Where(u => u.Id == id && u.IsActive && u.Role == role)
+                .Select(u => u.PasswordHash).FirstOrDefaultAsync();
+            var valid = hash is not null && stamp == UserClaims.Stamp(hash);
             if (!valid)
             {
                 context.RejectPrincipal();
