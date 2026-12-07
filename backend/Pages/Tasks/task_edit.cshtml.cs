@@ -51,12 +51,6 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
 
         [Range(1, 10080, ErrorMessage = "Enter minutes from 1 to 10080.")]
         public int? EstimatedMinutes { get; set; }
-
-        [Range(0, 100000, ErrorMessage = "Enter a score of 0 or more.")]
-        public double? Score { get; set; }
-
-        [Range(0, 100000, ErrorMessage = "Enter a score of 0 or more.")]
-        public double? MaxScore { get; set; }
     }
 
     public async Task<IActionResult> OnGetAsync(int? id)
@@ -85,9 +79,7 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
             Status = task.Status,
             DueLocal = clock.ToLocal(task.DueAtUtc),
             ReminderLocal = task.ReminderAtUtc is null ? null : clock.ToLocal(task.ReminderAtUtc.Value),
-            EstimatedMinutes = task.EstimatedMinutes,
-            Score = task.Score,
-            MaxScore = task.MaxScore
+            EstimatedMinutes = task.EstimatedMinutes
         };
         await LoadOptionsAsync(task.SubjectId);
         return Page();
@@ -112,10 +104,6 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
             ModelState.AddModelError("Input.SubjectId", "Pick a subject from the list.");
         if (Input.ReminderLocal is not null && Input.DueLocal is not null && Input.ReminderLocal >= Input.DueLocal)
             ModelState.AddModelError("Input.ReminderLocal", "Set the reminder before the due date.");
-        if (Input.Score is not null && Input.MaxScore is not null && Input.Score > Input.MaxScore)
-            ModelState.AddModelError("Input.Score", "Score cannot be higher than the top score.");
-        if (Input.Score is not null && Input.MaxScore is null)
-            ModelState.AddModelError("Input.MaxScore", "Enter the top score too.");
 
         if (!ModelState.IsValid) return Page();
 
@@ -135,8 +123,6 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         task.DueAtUtc = clock.ToUtc(Input.DueLocal!.Value);
         task.ReminderAtUtc = Input.ReminderLocal is null ? null : clock.ToUtc(Input.ReminderLocal.Value);
         task.EstimatedMinutes = Input.EstimatedMinutes;
-        task.Score = Input.Score;
-        task.MaxScore = Input.MaxScore;
         tasks.Apply(task, Input.Status);
         task.UpdatedAtUtc = now;
 

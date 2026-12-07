@@ -90,3 +90,7 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 
 - Class meetings now belong to a section, so one subject can meet different sections at different times.
 - Teachers see the section on every meeting in their schedule and on the dashboard. Students only see meetings for their own section.
+
+### v1.3.1 (2026-12-07)
+
+- Students can no longer type scores on their tasks. A score is shown on a task only when the teacher grades it.

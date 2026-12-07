@@ -51,7 +51,7 @@
             {
                 <div class="detail_row"><dt>Estimated</dt><dd>@task.EstimatedMinutes minutes</dd></div>
             }
-            @if (task.MaxScore is not null)
+            @if (task.MaxScore is not null && task.ClassAssignmentId is not null)
             {
                 <div class="detail_row"><dt>Score</dt><dd>@(task.Score is null ? "Not graded" : Clock.Number(task.Score)) of @Clock.Number(task.MaxScore)</dd></div>
             }

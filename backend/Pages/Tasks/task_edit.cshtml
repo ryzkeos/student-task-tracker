@@ -37,10 +37,6 @@
                 <ui-date-time-field asp-for="Input.ReminderLocal" label="Reminder" default-time="09:00" />
                 <ui-field asp-for="Input.EstimatedMinutes" label="Estimated Minutes" type="number" min="1" max="10080" input-mode="numeric" />
             </div>
-            <div class="field_row">
-                <ui-field asp-for="Input.Score" label="Score" type="number" step="any" min="0" input-mode="decimal" />
-                <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />
-            </div>
             <ui-row justify="evenly">
                 <ui-button href="/tasks" variant="secondary" icon="x">Cancel</ui-button>
                 <ui-button type="submit" variant="primary" icon="check">Save Task</ui-button>
