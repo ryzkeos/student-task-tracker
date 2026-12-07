@@ -76,7 +76,7 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
             "due_desc" => query.OrderByDescending(t => t.DueAtUtc),
             "priority" => query.OrderByDescending(t => t.Priority == WorkPriority.High).ThenByDescending(t => t.Priority == WorkPriority.Medium).ThenBy(t => t.DueAtUtc),
             "new" => query.OrderByDescending(t => t.CreatedAtUtc),
-            _ => query.OrderBy(t => t.Status == WorkStatus.Done).ThenBy(t => t.DueAtUtc)
+            _ => query.OrderBy(t => t.Status == WorkStatus.Done).ThenBy(t => t.Origin).ThenBy(t => t.DueAtUtc)
         };
 
         Items = await query.Skip((Filter.PageNumber - 1) * PageSize).Take(PageSize).ToListAsync();
