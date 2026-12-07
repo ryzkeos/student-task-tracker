@@ -40,6 +40,7 @@ public static class ApiEndpoints
                     t.Description,
                     type = t.Type.ToString(),
                     priority = t.Priority.ToString(),
+                    origin = t.Origin.ToString(),
                     status = t.Status.ToString(),
                     t.DueAtUtc,
                     t.SubjectId,
@@ -49,7 +50,15 @@ public static class ApiEndpoints
         });
 
         api.MapPatch("/tasks/{id:int}/status", async (int id, StatusChange body, HttpContext http, TaskService tasks) =>
-            await tasks.SetStatusAsync(http.User.Id(), id, body.Status) ? Results.NoContent() : Results.NotFound());
+        {
+            if (!Enum.IsDefined(body.Status)) return Results.BadRequest();
+            return await tasks.SetStatusAsync(http.User.Id(), id, body.Status) switch
+            {
+                StatusResult.Ok => Results.NoContent(),
+                StatusResult.Locked => Results.Conflict(),
+                _ => Results.NotFound()
+            };
+        });
 
         api.MapGet("/subjects", async (HttpContext http, TaskService tasks) =>
         {

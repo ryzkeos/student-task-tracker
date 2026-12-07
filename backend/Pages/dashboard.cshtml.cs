@@ -37,9 +37,11 @@ public class DashboardModel(AppDbContext db, TaskService tasks, AppClock clock) 
 
         if (role == UserRole.Teacher)
         {
-            var enrolled = await db.Enrollments.AsNoTracking().Where(e => e.Subject!.TeacherId == userId).Select(e => e.StudentId).Distinct().CountAsync();
-            var assigned = await db.Tasks.AsNoTracking().CountAsync(t => t.AssignedById == userId);
-            StaffStats = new() { ("My Subjects", subjects.Count.ToString()), ("My Students", enrolled.ToString()), ("Tasks Assigned", assigned.ToString()) };
+            var loads = await tasks.LoadsForAsync(userId);
+            var students = new HashSet<int>();
+            foreach (var load in loads) students.UnionWith(await tasks.StudentIdsAsync(load.SubjectId, load.SectionId));
+            var assigned = await db.Tasks.AsNoTracking().CountAsync(t => t.AssignedById == userId && t.OwnerId != userId);
+            StaffStats = new() { ("My Classes", loads.Count.ToString()), ("My Students", students.Count.ToString()), ("Tasks Assigned", assigned.ToString()) };
         }
         else if (role == UserRole.Admin)
         {

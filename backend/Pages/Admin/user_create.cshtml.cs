@@ -53,6 +53,7 @@ public class UserCreateModel(AppDbContext db, PasswordService passwords, Activit
         if (rule is not null) ModelState.AddModelError("Input.Password", rule);
         if (await db.Users.AnyAsync(u => u.Email == email)) ModelState.AddModelError("Input.Email", "This email already has an account.");
         if (await db.Profiles.AnyAsync(p => p.SchoolNumber == number)) ModelState.AddModelError("Input.SchoolNumber", "This number is already registered.");
+        if (!Enum.IsDefined(Input.Role)) ModelState.AddModelError("Input.Role", "Pick a valid role.");
         if (!ModelState.IsValid) return Page();
 
         var user = new AppUser

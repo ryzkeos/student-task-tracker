@@ -19,6 +19,13 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
     [BindProperty]
     public MeetingInput Meeting { get; set; } = new();
 
+    [BindProperty]
+    public LoadInput Load { get; set; } = new();
+
+    public List<TeachingLoad> Loads { get; private set; } = new();
+    public List<SelectListItem> LoadTeacherOptions { get; private set; } = new();
+    public List<SelectListItem> LoadSectionOptions { get; private set; } = new();
+
     public int? SubjectId { get; private set; }
     public List<ClassMeeting> Meetings { get; private set; } = new();
     public List<SelectListItem> TermOptions { get; private set; } = new();
@@ -52,6 +59,12 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         public int? TeacherId { get; set; }
         public int? ProgramId { get; set; }
         public int? YearLevel { get; set; }
+    }
+
+    public class LoadInput
+    {
+        public int? TeacherId { get; set; }
+        public int? SectionId { get; set; }
     }
 
     public class MeetingInput
@@ -184,6 +197,47 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         return LocalRedirect($"/subjects/edit/{id}");
     }
 
+    public async Task<IActionResult> OnPostAddLoadAsync(int id)
+    {
+        var subject = await db.Subjects.FirstOrDefaultAsync(s => s.Id == id);
+        if (subject is null) return NotFound();
+        SubjectId = id;
+        await LoadOptionsAsync();
+
+        string? error = null;
+        if (Load.TeacherId is null || LoadTeacherOptions.All(o => o.Value != Load.TeacherId.ToString())) error = "Pick a teacher from the list.";
+        else if (Load.SectionId is null || LoadSectionOptions.All(o => o.Value != Load.SectionId.ToString())) error = "Pick a section that this subject is open to.";
+        else if (await db.TeachingLoads.AnyAsync(l => l.TeacherId == Load.TeacherId && l.SubjectId == id && l.SectionId == Load.SectionId)) error = "This teacher already teaches this section.";
+
+        if (error is not null)
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = error;
+        }
+        else
+        {
+            db.TeachingLoads.Add(new TeachingLoad { TeacherId = Load.TeacherId!.Value, SubjectId = id, SectionId = Load.SectionId!.Value });
+            subject.TeacherId ??= Load.TeacherId;
+            await db.SaveChangesAsync();
+            await logger.LogAsync(User.Id(), "AssignLoad", "Subject", id, $"{subject.Code} teacher {Load.TeacherId} section {Load.SectionId}");
+            TempData["toast"] = "Teaching load added.";
+        }
+        return LocalRedirect($"/subjects/edit/{id}");
+    }
+
+    public async Task<IActionResult> OnPostRemoveLoadAsync(int id, int loadId)
+    {
+        var load = await db.TeachingLoads.FirstOrDefaultAsync(l => l.Id == loadId && l.SubjectId == id);
+        if (load is not null)
+        {
+            db.TeachingLoads.Remove(load);
+            await db.SaveChangesAsync();
+            await logger.LogAsync(User.Id(), "RemoveLoad", "Subject", id, $"teacher {load.TeacherId} section {load.SectionId}");
+            TempData["toast"] = "Teaching load removed.";
+        }
+        return LocalRedirect($"/subjects/edit/{id}");
+    }
+
     private async Task LoadOptionsAsync()
     {
         TermOptions = await SelectOptions.TermsAsync(db);
@@ -197,5 +251,20 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         SectionOptions.Insert(0, new SelectListItem("All Sections", ""));
         YearOptions = SelectOptions.Years();
         YearOptions.Insert(0, new SelectListItem("Any Year", ""));
+
+        LoadTeacherOptions = new() { new SelectListItem("Select Teacher", "") };
+        LoadTeacherOptions.AddRange(teachers.Select(t => new SelectListItem($"{t.LastName}, {t.FirstName}", t.Id.ToString())));
+        LoadSectionOptions = new() { new SelectListItem("Select Section", "") };
+        if (SubjectId is int subjectId)
+        {
+            var subject = await db.Subjects.AsNoTracking().FirstOrDefaultAsync(s => s.Id == subjectId);
+            var sections = await db.Sections.AsNoTracking().Include(s => s.Program)
+                .Where(s => (subject!.ProgramId == null || s.ProgramId == subject.ProgramId) && (subject.YearLevel == null || s.YearLevel == subject.YearLevel))
+                .OrderBy(s => s.Program!.Code).ThenBy(s => s.YearLevel).ThenBy(s => s.Name).ToListAsync();
+            LoadSectionOptions.AddRange(sections.Select(s => new SelectListItem(PageHelpers.SectionLabel(s), s.Id.ToString())));
+            Loads = await db.TeachingLoads.AsNoTracking().Include(l => l.Teacher).Include(l => l.Section).ThenInclude(s => s!.Program)
+                .Where(l => l.SubjectId == subjectId)
+                .OrderBy(l => l.Section!.YearLevel).ThenBy(l => l.Section!.Name).ToListAsync();
+        }
     }
 }

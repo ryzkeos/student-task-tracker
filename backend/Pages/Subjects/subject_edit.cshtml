@@ -18,7 +18,7 @@
             </div>
             <div class="field_row">
                 <ui-field asp-for="Input.TermId" label="Term" items="Model.TermOptions" />
-                <ui-field asp-for="Input.TeacherId" label="Teacher" items="Model.TeacherOptions" />
+                <ui-field asp-for="Input.TeacherId" label="Lead Teacher" items="Model.TeacherOptions" />
             </div>
             <div class="field_row">
                 <ui-field asp-for="Input.ProgramId" label="Open To Program" items="Model.ProgramOptions" />
@@ -70,6 +70,40 @@
                 </div>
                 <ui-row justify="evenly">
                     <ui-button type="submit" variant="primary" icon="plus">Add Meeting</ui-button>
+                </ui-row>
+            </form>
+        </section>
+
+        <section class="card" aria-label="Teaching loads">
+            <ui-section-head title="Teaching Loads"><span>@Model.Loads.Count sections</span></ui-section-head>
+            <p class="line_item_meta">A teacher can only send tasks to the sections listed here for this subject.</p>
+
+            @if (Model.Loads.Count == 0)
+            {
+                <ui-empty-state icon="users" title="No Teaching Loads Yet" body="Add the teacher and section so the teacher can assign tasks to that section."></ui-empty-state>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var load in Model.Loads)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text">@load.Teacher?.LastName, @load.Teacher?.FirstName teaches @PageHelpers.SectionLabel(load.Section)</span>
+                            <form method="post" asp-page-handler="RemoveLoad" asp-route-id="@Model.SubjectId" asp-route-loadId="@load.Id" class="inline_form">
+                                <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Remove this teaching load? The teacher can no longer send tasks to this section." data-confirm-action="Remove Load">Remove Teaching Load</ui-button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+
+            <form method="post" asp-page-handler="AddLoad" asp-route-id="@Model.SubjectId">
+                <div class="field_row">
+                    <ui-field asp-for="Load.TeacherId" label="Teacher" items="Model.LoadTeacherOptions" />
+                    <ui-field asp-for="Load.SectionId" label="Section" items="Model.LoadSectionOptions" />
+                </div>
+                <ui-row justify="evenly">
+                    <ui-button type="submit" variant="primary" icon="plus">Add Teaching Load</ui-button>
                 </ui-row>
             </form>
         </section>

@@ -31,7 +31,14 @@ public class TaskViewModel(AppDbContext db, TaskService tasks, AppClock clock) :
 
     public async Task<IActionResult> OnPostStatusAsync(int id, WorkStatus status)
     {
-        if (!await tasks.SetStatusAsync(User.Id(), id, status)) return NotFound();
+        var result = await tasks.SetStatusAsync(User.Id(), id, status);
+        if (result == StatusResult.NotFound) return NotFound();
+        if (result == StatusResult.Locked)
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "This task was graded, so its status is locked.";
+            return LocalRedirect($"/tasks/{id}");
+        }
         TempData["toast"] = status == WorkStatus.Done ? "Task marked as done." : "Task updated.";
         return LocalRedirect($"/tasks/{id}");
     }

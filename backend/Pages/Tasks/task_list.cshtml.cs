@@ -75,9 +75,14 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
 
     public async Task<IActionResult> OnPostSetStatusAsync(int id, WorkStatus status)
     {
-        var ok = await tasks.SetStatusAsync(User.Id(), id, status);
-        if (!ok) TempData["toast_kind"] = "error";
-        TempData["toast"] = ok ? (status == WorkStatus.Done ? "Task marked done." : "Task updated.") : "That task was not found.";
+        var result = await tasks.SetStatusAsync(User.Id(), id, status);
+        if (result != StatusResult.Ok) TempData["toast_kind"] = "error";
+        TempData["toast"] = result switch
+        {
+            StatusResult.Ok => status == WorkStatus.Done ? "Task marked done." : "Task updated.",
+            StatusResult.Locked => "This task was graded, so its status is locked.",
+            _ => "That task was not found."
+        };
         return LocalRedirect(PageHelpers.BackTo(Request, "/tasks"));
     }
 

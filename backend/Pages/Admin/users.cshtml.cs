@@ -45,6 +45,7 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
 
     public async Task<IActionResult> OnPostRoleAsync(int id, UserRole role)
     {
+        if (!Enum.IsDefined(role)) return Fail("Pick a valid role.");
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);
         if (user is null) return Fail("That user was not found.");
         if (user.Id == User.Id()) return Fail("You cannot change your own role.");
@@ -104,8 +105,11 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
     }
 
-    private Task<int> ReleaseSubjectsAsync(int teacherId) =>
-        db.Subjects.Where(s => s.TeacherId == teacherId).ExecuteUpdateAsync(s => s.SetProperty(x => x.TeacherId, (int?)null));
+    private async Task<int> ReleaseSubjectsAsync(int teacherId)
+    {
+        await db.TeachingLoads.Where(l => l.TeacherId == teacherId).ExecuteDeleteAsync();
+        return await db.Subjects.Where(s => s.TeacherId == teacherId).ExecuteUpdateAsync(s => s.SetProperty(x => x.TeacherId, (int?)null));
+    }
 
     private IActionResult Fail(string message)
     {

@@ -8,7 +8,7 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageModel
+public class SubjectListModel(AppDbContext db, ActivityLogger logger, TaskService tasks) : PageModel
 {
     [BindProperty(SupportsGet = true)]
     public SubjectFilter Filter { get; set; } = new();
@@ -73,18 +73,11 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
         }
         else if (!await db.Enrollments.AnyAsync(e => e.StudentId == userId && e.SubjectId == id))
         {
-            var now = DateTime.UtcNow;
-            db.Enrollments.Add(new Enrollment { StudentId = userId, SubjectId = id, EnrolledAtUtc = now });
-
-            var open = await db.ClassAssignments.AsNoTracking().Where(a => a.SubjectId == id && a.DueAtUtc >= now).ToListAsync();
-            var have = (await db.Tasks.AsNoTracking().Where(t => t.OwnerId == userId && t.ClassAssignmentId != null)
-                .Select(t => t.ClassAssignmentId!.Value).ToListAsync()).ToHashSet();
-            var caught = open.Where(a => !have.Contains(a.Id)).ToList();
-            foreach (var assignment in caught) db.Tasks.Add(TaskService.ForStudent(assignment, userId, now));
-
+            db.Enrollments.Add(new Enrollment { StudentId = userId, SubjectId = id, EnrolledAtUtc = DateTime.UtcNow });
             await db.SaveChangesAsync();
+            var (added, _) = await tasks.SyncStudentAsync(userId);
             await logger.LogAsync(userId, "Enroll", "Subject", id);
-            TempData["toast"] = caught.Count > 0 ? $"You are enrolled. {caught.Count} class tasks were added." : "You are enrolled.";
+            TempData["toast"] = added > 0 ? $"You are enrolled. {added} class tasks were added." : "You are enrolled.";
         }
         return LocalRedirect(PageHelpers.BackTo(Request, "/subjects"));
     }
@@ -98,8 +91,9 @@ public class SubjectListModel(AppDbContext db, ActivityLogger logger) : PageMode
         {
             db.Enrollments.Remove(enrollment);
             await db.SaveChangesAsync();
+            var (_, removed) = await tasks.SyncStudentAsync(userId);
             await logger.LogAsync(userId, "Drop", "Subject", id);
-            TempData["toast"] = "Subject dropped.";
+            TempData["toast"] = removed > 0 ? $"Subject dropped. {removed} unstarted class tasks were removed." : "Subject dropped.";
         }
         return LocalRedirect(PageHelpers.BackTo(Request, "/subjects"));
     }
