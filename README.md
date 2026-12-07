@@ -94,3 +94,8 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 ### v1.3.1 (2026-12-07)
 
 - Students can no longer type scores on their tasks. A score is shown on a task only when the teacher grades it.
+
+### v1.3.2 (2026-12-07)
+
+- Added a student progress page for each assignment, with who is done, started or waiting, the finish time and the section.
+- Teachers grade finished work there. Students see the score on their task page.

@@ -1,0 +1,79 @@
+@page "/teacher/assignments/view/{id:int}"
+@model AssignmentViewModel
+@{
+    var a = Model.Assignment;
+    ViewData["Title"] = "Assignment Progress";
+}
+
+<div class="page_stack">
+    <ui-page-head title="@a.Title" subtitle="@(a.Subject?.Code) due @Clock.DateTimeText(a.DueAtUtc)">
+        <ui-button href="/teacher/assignments" variant="secondary" icon="back">Back</ui-button>
+        <ui-button href="/teacher/assignments/edit/@a.Id" variant="secondary" icon="edit">Edit</ui-button>
+    </ui-page-head>
+
+    <ui-row justify="evenly" wrap="true" class="stat_row">
+        <div class="stat_card"><span class="stat_label">Done</span><span class="stat_value">@Model.Done of @Model.Total</span></div>
+        <div class="stat_card"><span class="stat_label">Started</span><span class="stat_value">@Model.Started</span></div>
+        <div class="stat_card"><span class="stat_label">Not Started</span><span class="stat_value">@Model.Waiting</span></div>
+        @if (a.MaxScore is not null)
+        {
+            <div class="stat_card"><span class="stat_label">Graded</span><span class="stat_value">@Model.Graded of @Model.Done</span></div>
+        }
+    </ui-row>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <section class="card">
+            <ui-empty-state icon="users" title="No Students Yet" body="Students who enroll in this subject receive the task and show up here."></ui-empty-state>
+        </section>
+    }
+    else
+    {
+        <ui-table-wrapper label="Student progress">
+            <table class="data_table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Section</th>
+                        <th data-align="center" scope="col">Status</th>
+                        <th data-align="center" scope="col">Finished</th>
+                        <th data-align="center" scope="col">Score@(a.MaxScore is null ? "" : $" (of {Clock.Number(a.MaxScore)})")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model.Rows)
+                    {
+                        var student = task.Owner!;
+                        <tr>
+                            <td class="cell_truncate" title="@student.FullName">@student.LastName, @student.FirstName</td>
+                            <td class="cell_truncate">@PageHelpers.SectionLabel(student.Profile?.Section)</td>
+                            <td data-align="center">
+                                <ui-chip kind="@TaskListModel.StatusKind(task.Status)" icon="@TaskListModel.StatusIcon(task.Status)">@SelectOptions.Humanize(task.Status.ToString())</ui-chip>
+                            </td>
+                            <td data-align="center">@(task.CompletedAtUtc is null ? "Not Yet" : Clock.DateTimeText(task.CompletedAtUtc))</td>
+                            <td data-align="center">
+                                @if (a.MaxScore is null)
+                                {
+                                    <span>No Top Score</span>
+                                }
+                                else if (task.Status != WorkStatus.Done)
+                                {
+                                    <span>Not Finished</span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Grade" asp-route-id="@a.Id" asp-route-taskId="@task.Id" class="inline_form">
+                                        <div class="ui_field"><div class="ui_field_control">
+                                            <input class="ui_field_input" type="number" name="score" step="any" min="0" max="@a.MaxScore!.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" inputmode="decimal" value="@(task.Score is null ? "" : task.Score.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" aria-label="Score for @student.FullName" />
+                                        </div></div>
+                                        <ui-button type="submit" variant="ghost" icon="check" icon-only="true">Save Grade</ui-button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </ui-table-wrapper>
+    }
+</div>

@@ -35,7 +35,7 @@
                     {
                         var a = row.Assignment;
                         <tr>
-                            <td class="cell_truncate" title="@a.Title"><a href="/teacher/assignments/edit/@a.Id">@a.Title</a></td>
+                            <td class="cell_truncate" title="@a.Title"><a href="/teacher/assignments/view/@a.Id">@a.Title</a></td>
                             <td class="cell_truncate">
                                 @if (a.Subject is not null)
                                 {
@@ -48,6 +48,7 @@
                             </td>
                             <td data-align="center">
                                 <ui-row justify="evenly">
+                                    <ui-button href="/teacher/assignments/view/@a.Id" variant="ghost" icon="users" icon-only="true">View Students</ui-button>
                                     <ui-button href="/teacher/assignments/edit/@a.Id" variant="ghost" icon="edit" icon-only="true">Edit Assignment</ui-button>
                                     <form method="post" asp-page-handler="Cancel" asp-route-id="@a.Id" class="inline_form">
                                         <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Cancel this assignment? Tasks students have not started are removed. Started and done tasks stay." data-confirm-action="Cancel Assignment">Cancel Assignment</ui-button>
