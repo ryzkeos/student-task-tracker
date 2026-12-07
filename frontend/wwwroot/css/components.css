@@ -1223,8 +1223,9 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 .schedule_text {
   display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space_1);
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: var(--space_3);
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1236,6 +1237,11 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 .schedule_text:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.schedule_code,
+.schedule_meta {
+  flex: none;
 }
 
 .schedule_code {
