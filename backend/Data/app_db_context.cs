@@ -77,6 +77,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(x => x.Day).HasConversion<string>().HasMaxLength(12);
             e.Property(x => x.Room).HasMaxLength(40);
+            e.HasOne(x => x.Section).WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne(x => x.Subject).WithMany(x => x.Meetings).HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);
         });
 

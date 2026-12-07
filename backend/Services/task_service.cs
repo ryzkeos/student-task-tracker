@@ -79,6 +79,23 @@ public class TaskService(AppDbContext db, AppClock clock)
             ? db.ClassAssignments.AsQueryable()
             : db.ClassAssignments.Where(a => a.Subject!.TeacherId == userId);
 
+    public async Task<List<ClassMeeting>> MeetingsForAsync(int userId, UserRole role, DayOfWeek? day = null)
+    {
+        var subjects = await SubjectsForAsync(userId, role);
+        var ids = subjects.Select(s => s.Id).ToList();
+        var query = db.Meetings.AsNoTracking()
+            .Include(m => m.Subject)
+            .Include(m => m.Section).ThenInclude(s => s!.Program)
+            .Where(m => ids.Contains(m.SubjectId));
+        if (day is not null) query = query.Where(m => m.Day == day);
+        if (role == UserRole.Student)
+        {
+            var sectionId = await db.Profiles.AsNoTracking().Where(p => p.UserId == userId).Select(p => p.SectionId).FirstOrDefaultAsync();
+            query = query.Where(m => m.SectionId == null || m.SectionId == sectionId);
+        }
+        return await query.ToListAsync();
+    }
+
     public Task<List<Subject>> SubjectsForAsync(int userId, UserRole role) =>
         role switch
         {

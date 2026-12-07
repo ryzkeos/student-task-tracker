@@ -32,10 +32,7 @@ public class DashboardModel(AppDbContext db, TaskService tasks, AppClock clock) 
         Events = await db.Events.AsNoTracking().Where(e => (e.EndsAtUtc ?? e.StartsAtUtc) >= now).OrderBy(e => e.StartsAtUtc).Take(5).ToListAsync();
 
         var subjects = await tasks.SubjectsForAsync(userId, role);
-        var subjectIds = subjects.Select(s => s.Id).ToList();
-        var day = today.DayOfWeek;
-        var meetings = await db.Meetings.AsNoTracking().Include(m => m.Subject)
-            .Where(m => m.Day == day && subjectIds.Contains(m.SubjectId)).ToListAsync();
+        var meetings = await tasks.MeetingsForAsync(userId, role, today.DayOfWeek);
         TodayClasses = meetings.OrderBy(m => m.StartTime).ToList();
 
         if (role == UserRole.Teacher)

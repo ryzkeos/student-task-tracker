@@ -43,7 +43,7 @@
 
             @if (Model.Meetings.Count == 0)
             {
-                <ui-empty-state icon="clock" title="No Meetings Yet" body="Add the days and times this subject meets."></ui-empty-state>
+                <ui-empty-state icon="clock" title="No Meetings Yet" body="Add the section, days and times this subject meets."></ui-empty-state>
             }
             else
             {
@@ -51,7 +51,7 @@
                     @foreach (var meeting in Model.Meetings)
                     {
                         <div class="line_item">
-                            <span class="line_item_text">@meeting.Day, @Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)@(string.IsNullOrEmpty(meeting.Room) ? "" : $" in {meeting.Room}")</span>
+                            <span class="line_item_text">@PageHelpers.SectionLabel(meeting.Section), @meeting.Day, @Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)@(string.IsNullOrEmpty(meeting.Room) ? "" : $" in {meeting.Room}")</span>
                             <form method="post" asp-page-handler="RemoveMeeting" asp-route-id="@Model.SubjectId" asp-route-meetingId="@meeting.Id" class="inline_form">
                                 <ui-button type="submit" variant="ghost" icon="trash" icon-only="true">Remove Meeting</ui-button>
                             </form>
@@ -62,6 +62,7 @@
 
             <form method="post" asp-page-handler="AddMeeting" asp-route-id="@Model.SubjectId">
                 <div class="field_row">
+                    <ui-field asp-for="Meeting.SectionId" label="Section" items="Model.SectionOptions" />
                     <ui-field asp-for="Meeting.Day" label="Day" items="Model.DayOptions" />
                     <ui-time-field asp-for="Meeting.StartTime" label="Start" default-time="08:00" />
                     <ui-time-field asp-for="Meeting.EndTime" label="End" default-time="09:00" />

@@ -32,6 +32,7 @@ public static class SchemaUpgrade
         ("Profiles", "AvatarSize", "INTEGER NULL"),
         ("Subjects", "ProgramId", "INTEGER NULL REFERENCES Programs(Id) ON DELETE SET NULL"),
         ("Subjects", "YearLevel", "INTEGER NULL"),
+        ("Meetings", "SectionId", "INTEGER NULL REFERENCES Sections(Id) ON DELETE SET NULL"),
         ("ClassAssignments", "LinkUrl", "TEXT NULL"),
         ("Tasks", "LinkUrl", "TEXT NULL"),
         ("Tasks", "ClassAssignmentId", "INTEGER NULL REFERENCES ClassAssignments(Id) ON DELETE SET NULL")

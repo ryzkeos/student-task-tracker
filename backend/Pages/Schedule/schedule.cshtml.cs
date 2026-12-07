@@ -6,7 +6,7 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class ScheduleModel(AppDbContext db, TaskService tasks) : PageModel
+public class ScheduleModel(TaskService tasks) : PageModel
 {
     private static readonly DayOfWeek[] Order =
     {
@@ -19,9 +19,7 @@ public class ScheduleModel(AppDbContext db, TaskService tasks) : PageModel
 
     public async Task OnGetAsync()
     {
-        var subjects = await tasks.SubjectsForAsync(User.Id(), User.Role());
-        var ids = subjects.Select(s => s.Id).ToList();
-        var meetings = await db.Meetings.AsNoTracking().Include(m => m.Subject).Where(m => ids.Contains(m.SubjectId)).ToListAsync();
+        var meetings = await tasks.MeetingsForAsync(User.Id(), User.Role());
         Total = meetings.Count;
         Days = Order.Select(d => (d, meetings.Where(m => m.Day == d).OrderBy(m => m.StartTime).ToList())).ToList();
     }

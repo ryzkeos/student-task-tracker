@@ -95,7 +95,7 @@
                                 <span class="subject_dot" style="--dot:@meeting.Subject!.Color"></span>
                                 <span>@meeting.Subject.Code</span>
                             </span>
-                            <span class="line_item_meta">@Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)@(string.IsNullOrEmpty(meeting.Room) ? "" : $" in {meeting.Room}")</span>
+                            <span class="line_item_meta">@(User.IsStaff() ? PageHelpers.SectionLabel(meeting.Section) + ", " : "")@Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)@(string.IsNullOrEmpty(meeting.Room) ? "" : $" in {meeting.Room}")</span>
                         </div>
                     }
                 </div>

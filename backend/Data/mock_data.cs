@@ -172,14 +172,21 @@ public static class MockData
             var subject = db.Subjects.FirstOrDefault(s => s.TermId == term.Id && s.Code == seed.Code);
             if (subject is null)
             {
-                var meetings = new List<ClassMeeting>
+                var programId = seed.Program is null ? (int?)null : programs.First(p => p.Code == seed.Program).Id;
+                var targets = programId is null || seed.Year is null
+                    ? new List<Section?> { null }
+                    : sections.Where(x => x.ProgramId == programId && x.YearLevel == seed.Year).OrderBy(x => x.Name).Cast<Section?>().ToList();
+                var meetings = new List<ClassMeeting>();
+                for (var t = 0; t < targets.Count; t++)
                 {
-                    new() { Day = seed.Day, StartTime = new TimeOnly(seed.Hour, 0), EndTime = new TimeOnly(seed.Hour + 1, 30), Room = seed.Room }
-                };
-                if (seed.Day != DayOfWeek.Saturday)
-                {
-                    var second = seed.Day == DayOfWeek.Friday ? DayOfWeek.Saturday : seed.Day + 2;
-                    meetings.Add(new ClassMeeting { Day = second, StartTime = new TimeOnly(seed.Hour, 0), EndTime = new TimeOnly(seed.Hour + 1, 30), Room = seed.Room });
+                    var hour = seed.Hour + t * 2;
+                    var section = targets[t];
+                    meetings.Add(new ClassMeeting { Day = seed.Day, StartTime = new TimeOnly(hour, 0), EndTime = new TimeOnly(hour + 1, 30), Room = seed.Room, SectionId = section?.Id });
+                    if (seed.Day != DayOfWeek.Saturday)
+                    {
+                        var second = seed.Day == DayOfWeek.Friday ? DayOfWeek.Saturday : seed.Day + 2;
+                        meetings.Add(new ClassMeeting { Day = second, StartTime = new TimeOnly(hour, 0), EndTime = new TimeOnly(hour + 1, 30), Room = seed.Room, SectionId = section?.Id });
+                    }
                 }
                 subject = db.Subjects.Add(new Subject
                 {

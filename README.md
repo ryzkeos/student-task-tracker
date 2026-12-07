@@ -85,3 +85,8 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 ### v1.2.2 (2026-12-07)
 
 - The profile save now ignores the password form's checks and shows an error when it cannot save, so it no longer fails silently.
+
+### v1.3.0 (2026-12-07)
+
+- Class meetings now belong to a section, so one subject can meet different sections at different times.
+- Teachers see the section on every meeting in their schedule and on the dashboard. Students only see meetings for their own section.

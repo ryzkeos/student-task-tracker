@@ -27,6 +27,7 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
     public List<SelectListItem> YearOptions { get; private set; } = new();
     public List<SelectListItem> ColorOptions { get; } = SelectOptions.Colors();
     public List<SelectListItem> DayOptions { get; } = SelectOptions.Days();
+    public List<SelectListItem> SectionOptions { get; private set; } = new();
 
     public class SubjectInput
     {
@@ -59,13 +60,14 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         public TimeOnly? StartTime { get; set; }
         public TimeOnly? EndTime { get; set; }
         public string? Room { get; set; }
+        public int? SectionId { get; set; }
     }
 
     public async Task<IActionResult> OnGetAsync(int? id)
     {
         if (id is not null)
         {
-            var subject = await db.Subjects.AsNoTracking().Include(s => s.Meetings).FirstOrDefaultAsync(s => s.Id == id);
+            var subject = await db.Subjects.AsNoTracking().Include(s => s.Meetings).ThenInclude(m => m.Section).ThenInclude(s => s!.Program).FirstOrDefaultAsync(s => s.Id == id);
             if (subject is null) return NotFound();
             SubjectId = subject.Id;
             Meetings = subject.Meetings.OrderBy(m => m.Day).ThenBy(m => m.StartTime).ToList();
@@ -92,7 +94,7 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         Subject? subject = null;
         if (id is not null)
         {
-            subject = await db.Subjects.Include(s => s.Meetings).FirstOrDefaultAsync(s => s.Id == id);
+            subject = await db.Subjects.Include(s => s.Meetings).ThenInclude(m => m.Section).ThenInclude(s => s!.Program).FirstOrDefaultAsync(s => s.Id == id);
             if (subject is null) return NotFound();
             SubjectId = subject.Id;
             Meetings = subject.Meetings.OrderBy(m => m.Day).ThenBy(m => m.StartTime).ToList();
@@ -146,6 +148,7 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         if (Meeting.Day is null || Meeting.StartTime is null || Meeting.EndTime is null) error = "Pick the day, start time and end time.";
         else if (Meeting.EndTime <= Meeting.StartTime) error = "End time must be after the start time.";
         else if (Meeting.Room is { Length: > 40 }) error = "Use 40 characters or less for the room.";
+        else if (Meeting.SectionId is not null && !await db.Sections.AnyAsync(s => s.Id == Meeting.SectionId)) error = "Pick a section from the list.";
 
         if (error is not null)
         {
@@ -160,7 +163,8 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
                 Day = Meeting.Day!.Value,
                 StartTime = Meeting.StartTime!.Value,
                 EndTime = Meeting.EndTime!.Value,
-                Room = PageHelpers.Clean(Meeting.Room)
+                Room = PageHelpers.Clean(Meeting.Room),
+                SectionId = Meeting.SectionId
             });
             await db.SaveChangesAsync();
             TempData["toast"] = "Meeting added.";
@@ -189,6 +193,8 @@ public class SubjectEditModel(AppDbContext db, ActivityLogger logger) : PageMode
         TeacherOptions.AddRange(teachers.Select(t => new SelectListItem($"{t.LastName}, {t.FirstName}", t.Id.ToString())));
         ProgramOptions = await SelectOptions.ProgramsAsync(db, false);
         ProgramOptions.Insert(0, new SelectListItem("Any Program", ""));
+        SectionOptions = await SelectOptions.SectionsAsync(db, false);
+        SectionOptions.Insert(0, new SelectListItem("All Sections", ""));
         YearOptions = SelectOptions.Years();
         YearOptions.Insert(0, new SelectListItem("Any Year", ""));
     }

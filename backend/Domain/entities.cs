@@ -87,6 +87,8 @@ public class ClassMeeting
     public TimeOnly StartTime { get; set; }
     public TimeOnly EndTime { get; set; }
     public string? Room { get; set; }
+    public int? SectionId { get; set; }
+    public Section? Section { get; set; }
 }
 
 public class Enrollment

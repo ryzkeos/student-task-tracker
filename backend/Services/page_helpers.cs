@@ -1,3 +1,5 @@
+using StudentTaskTracker.Domain;
+
 namespace StudentTaskTracker.Services;
 
 public static class PageHelpers
@@ -26,6 +28,9 @@ public static class PageHelpers
             && !string.IsNullOrEmpty(uri.Host)
             ? uri.AbsoluteUri : null;
     }
+
+    public static string SectionLabel(Section? section) =>
+        section is null ? "All Sections" : $"{section.Program?.Code} {section.YearLevel}-{section.Name}".Trim();
 
     public static string? Clean(string? value)
     {
