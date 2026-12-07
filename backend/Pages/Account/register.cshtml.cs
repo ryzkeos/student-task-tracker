@@ -87,6 +87,8 @@ public class RegisterModel(AppDbContext db, PasswordService passwords, ActivityL
         if (Input.ProgramId is not null && !await db.Programs.AnyAsync(p => p.Id == Input.ProgramId))
             ModelState.AddModelError("Input.ProgramId", "Pick a program from the list.");
 
+        await CheckSectionAsync("Input");
+
         if (!ModelState.IsValid) return Page();
 
         var user = new AppUser
@@ -116,6 +118,17 @@ public class RegisterModel(AppDbContext db, PasswordService passwords, ActivityL
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Build(user));
         TempData["toast"] = "Account created. Pick your subjects to start.";
         return LocalRedirect("/subjects");
+    }
+
+    private async Task CheckSectionAsync(string key)
+    {
+        if (Input.SectionId is null) return;
+        var section = await db.Sections.AsNoTracking().FirstOrDefaultAsync(s => s.Id == Input.SectionId);
+        if (section is null) return;
+        if (Input.ProgramId is not null && Input.ProgramId != section.ProgramId)
+            ModelState.AddModelError(key + ".SectionId", "This section belongs to a different program.");
+        else if (Input.YearLevel is not null && Input.YearLevel != section.YearLevel)
+            ModelState.AddModelError(key + ".SectionId", "This section belongs to a different year.");
     }
 
     private async Task LoadOptionsAsync()

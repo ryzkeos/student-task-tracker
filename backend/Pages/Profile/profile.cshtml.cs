@@ -11,7 +11,7 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLogger logger, AvatarService avatars) : PageModel
+public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLogger logger, AvatarService avatars, TaskService tasks) : PageModel
 {
     [BindProperty]
     public ProfileInput Input { get; set; } = new();
@@ -108,6 +108,7 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
             ModelState.AddModelError("Input.ProgramId", "Pick a program from the list.");
         if (Input.SectionId is not null && !await db.Sections.AnyAsync(s => s.Id == Input.SectionId))
             ModelState.AddModelError("Input.SectionId", "Pick a section from the list.");
+        if (IsStudent) await CheckSectionAsync("Input");
         if (!ModelState.IsValid)
         {
             TempData["toast_kind"] = "error";
@@ -122,6 +123,7 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
         user.Profile.SchoolNumber = number;
         user.Profile.Phone = PageHelpers.Clean(Input.Phone);
         user.Profile.Department = PageHelpers.Clean(Input.Department);
+        var classChanged = IsStudent && (user.Profile.ProgramId != Input.ProgramId || user.Profile.SectionId != Input.SectionId || user.Profile.YearLevel != Input.YearLevel);
         if (IsStudent)
         {
             user.Profile.ProgramId = Input.ProgramId;
@@ -140,8 +142,15 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
         }
         await logger.LogAsync(user.Id, "Update", "Profile", user.Id);
 
+        var toast = "Profile saved.";
+        if (classChanged)
+        {
+            var (added, removed) = await tasks.SyncStudentAsync(user.Id);
+            toast = $"Profile saved. Class tasks updated: {added} added, {removed} removed.";
+        }
+
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Build(user));
-        TempData["toast"] = "Profile saved.";
+        TempData["toast"] = toast;
         return LocalRedirect("/profile");
     }
 
@@ -232,6 +241,17 @@ public class ProfileModel(AppDbContext db, PasswordService passwords, ActivityLo
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, UserClaims.Build(user));
         TempData["toast"] = "Photo removed.";
         return LocalRedirect("/profile");
+    }
+
+    private async Task CheckSectionAsync(string key)
+    {
+        if (Input.SectionId is null) return;
+        var section = await db.Sections.AsNoTracking().FirstOrDefaultAsync(s => s.Id == Input.SectionId);
+        if (section is null) return;
+        if (Input.ProgramId is not null && Input.ProgramId != section.ProgramId)
+            ModelState.AddModelError(key + ".SectionId", "This section belongs to a different program.");
+        else if (Input.YearLevel is not null && Input.YearLevel != section.YearLevel)
+            ModelState.AddModelError(key + ".SectionId", "This section belongs to a different year.");
     }
 
     private void KeepOnly(string owner)

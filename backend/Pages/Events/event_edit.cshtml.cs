@@ -35,6 +35,8 @@ public class EventEditModel(AppDbContext db, AppClock clock, ActivityLogger logg
         public DateTime? EndLocal { get; set; }
     }
 
+    private bool CanManage(SchoolEvent item) => User.IsAdmin() || item.CreatedById == User.Id();
+
     public async Task<IActionResult> OnGetAsync(int? id)
     {
         if (id is null)
@@ -44,6 +46,7 @@ public class EventEditModel(AppDbContext db, AppClock clock, ActivityLogger logg
         }
         var item = await db.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
         if (item is null) return NotFound();
+        if (!CanManage(item)) return Forbid();
         EventId = item.Id;
         Input = new EventInput
         {
@@ -63,6 +66,7 @@ public class EventEditModel(AppDbContext db, AppClock clock, ActivityLogger logg
         {
             item = await db.Events.FirstOrDefaultAsync(e => e.Id == id);
             if (item is null) return NotFound();
+            if (!CanManage(item)) return Forbid();
             EventId = item.Id;
         }
 

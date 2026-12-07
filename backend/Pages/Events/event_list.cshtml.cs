@@ -24,7 +24,12 @@ public class EventListModel(AppDbContext db, ActivityLogger logger) : PageModel
     {
         if (!User.IsStaff()) return Forbid();
         var item = await db.Events.FirstOrDefaultAsync(e => e.Id == id);
-        if (item is not null)
+        if (item is not null && !User.IsAdmin() && item.CreatedById != User.Id())
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "You can only delete events you created.";
+        }
+        else if (item is not null)
         {
             db.Events.Remove(item);
             await db.SaveChangesAsync();
