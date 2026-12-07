@@ -1344,3 +1344,184 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
     transition: none;
   }
 }
+
+.file_panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space_4);
+  align-items: stretch;
+}
+
+.file_stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space_2);
+  min-width: 0;
+}
+
+.file_item {
+  display: flex;
+  align-items: center;
+  gap: var(--space_3);
+  min-width: 0;
+  padding: var(--space_3);
+  border: var(--border_width) solid var(--border);
+  border-radius: var(--radius_medium);
+  background: var(--surface);
+  transition: background var(--duration) var(--ease_out);
+}
+
+.file_item:hover {
+  background: var(--surface_hover);
+}
+
+.file_item_badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius_small);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.file_item_error { background: var(--error_bg); color: var(--error); }
+.file_item_info { background: var(--info_bg); color: var(--info); }
+.file_item_neutral { background: var(--surface_hover); color: var(--text); }
+
+.file_item_body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file_item_name {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.file_item_name:hover {
+  text-decoration: underline;
+}
+
+.file_item_meta {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+}
+
+.file_item_actions {
+  display: flex;
+  flex: none;
+}
+
+.file_drop {
+  display: flex;
+  min-width: 0;
+}
+
+.file_drop input[type="file"] {
+  display: none;
+}
+
+.file_drop_area {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space_2);
+  min-width: 0;
+  min-height: 11rem;
+  padding: var(--space_6) var(--space_4);
+  border: 2px dashed var(--border_strong);
+  border-radius: var(--radius_large);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--duration) var(--ease_out), border-color var(--duration) var(--ease_out);
+}
+
+.file_drop_area:hover,
+.file_drop.is_over .file_drop_area {
+  border-color: var(--accent);
+  background: var(--surface_hover);
+}
+
+.file_drop_area:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.file_drop.has_file .file_drop_area {
+  border-style: solid;
+  border-color: var(--success);
+}
+
+.file_drop_badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--warning_bg);
+  color: var(--accent);
+}
+
+.file_drop_title {
+  font-weight: 600;
+}
+
+.file_drop_hint {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+}
+
+.file_drop_name {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space_1) var(--space_3);
+  border-radius: 999px;
+  background: var(--success_bg);
+  color: var(--success);
+  font-size: var(--text_caption);
+  font-weight: 600;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+
+.file_drop_name[hidden] {
+  display: none;
+}
+
+.slot_meter {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface_hover);
+}
+
+.slot_meter > span {
+  display: block;
+  width: var(--fill, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--duration) var(--ease_out);
+}
+
+.upload_form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space_3);
+  min-width: 0;
+}

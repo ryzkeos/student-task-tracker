@@ -25,12 +25,10 @@
     {
         <section class="card" aria-label="Assignment files">
             <ui-section-head title="Files"><span>@a.Attachments.Count</span></ui-section-head>
-            <div class="line_list">
+            <div class="file_stack">
                 @foreach (var file in a.Attachments.OrderBy(f => f.Id))
                 {
-                    <div class="line_item">
-                        <span class="line_item_text" title="@file.OriginalName"><a href="/media/files/@file.Id" target="_blank" rel="noopener noreferrer">@file.OriginalName</a> <span class="line_item_meta">@FileService.FormatSize(file.Size)</span></span>
-                    </div>
+                    <ui-file-item href="/media/files/@file.Id" name="@file.OriginalName" meta="@FileService.FormatSize(file.Size)"></ui-file-item>
                 }
             </div>
         </section>
