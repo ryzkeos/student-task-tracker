@@ -1282,7 +1282,34 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 }
 
 .actions_row {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.actions_row > * {
+  flex: 0 0 auto;
+}
+
+.data_table td,
+.data_table th {
+  white-space: nowrap;
+}
+
+.data_table td.cell_actions {
+  width: 1%;
+}
+
+.subject_tag_scroll {
+  display: flex;
+  max-width: 20rem;
+}
+
+.subject_text {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
 }
 
 .score_form {
