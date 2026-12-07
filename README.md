@@ -103,3 +103,7 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 ### v1.3.3 (2026-12-07)
 
 - Fixed the subject name sitting under the Type field on the edit assignment page. It is now a proper heading above the form.
+
+### v1.3.4 (2026-12-07)
+
+- Moved the subject heading out of the form on the edit assignment page, so the Type label no longer covers it.
