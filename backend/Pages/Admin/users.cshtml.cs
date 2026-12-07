@@ -52,9 +52,21 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         if (user.Role == UserRole.Admin && role != UserRole.Admin && await db.Users.CountAsync(u => u.Role == UserRole.Admin && u.IsActive) <= 1)
             return Fail("Keep at least one active admin.");
 
-        var released = user.Role == UserRole.Teacher && role != UserRole.Teacher ? await ReleaseSubjectsAsync(id) : 0;
-        user.Role = role;
-        await db.SaveChangesAsync();
+        if (user.Role == role)
+        {
+            TempData["toast"] = "Role updated.";
+            return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
+        }
+
+        var released = 0;
+        await using (var transaction = await db.Database.BeginTransactionAsync())
+        {
+            if (user.Role == UserRole.Teacher) released = await ReleaseSubjectsAsync(id);
+            await ClearRoleDataAsync(id, user.Role);
+            user.Role = role;
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
         await logger.LogAsync(User.Id(), "ChangeRole", "User", id, role.ToString());
         TempData["toast"] = released > 0 ? $"Role updated. {released} subjects now have no teacher." : "Role updated.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
@@ -81,6 +93,7 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);
         if (user is null) return Fail("That user was not found.");
+        if (user.Id == User.Id()) return Fail("Change your own password on the profile page.");
 
         var temp = PasswordService.Generate();
         user.PasswordHash = passwords.Hash(temp);
@@ -103,6 +116,17 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         await logger.LogAsync(User.Id(), "Delete", "User", id, user.Email);
         TempData["toast"] = "User deleted.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
+    }
+
+    private async Task ClearRoleDataAsync(int userId, UserRole previous)
+    {
+        await db.Tasks.Where(t => t.OwnerId == userId && t.ClassAssignmentId != null && t.Score == null).ExecuteDeleteAsync();
+        if (previous != UserRole.Student) return;
+        await db.Enrollments.Where(e => e.StudentId == userId).ExecuteDeleteAsync();
+        await db.Profiles.Where(p => p.UserId == userId).ExecuteUpdateAsync(s => s
+            .SetProperty(p => p.SectionId, (int?)null)
+            .SetProperty(p => p.ProgramId, (int?)null)
+            .SetProperty(p => p.YearLevel, (int?)null));
     }
 
     private async Task<int> ReleaseSubjectsAsync(int teacherId)

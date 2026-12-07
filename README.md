@@ -130,3 +130,5 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 - Task lists show your own tasks first, then teacher tasks, then admin tasks.
 - Resetting or changing a password signs the account out of its other sessions.
 - The profile page now shows your role, and for students the program, year, section and each subject with its teacher. Teachers see their sections, subjects and student counts. Admins see school totals.
+- Changing a role now removes class tasks and enrollments that belong to the old role and clears a student's program, year and section. Graded tasks and personal tasks are kept.
+- Admins can no longer reset their own password from the users table. They use the profile page.
