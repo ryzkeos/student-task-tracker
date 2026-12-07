@@ -6,9 +6,15 @@ Keep every school task in one place.
 
 Student Task Tracker replaces scattered notes with one system. Students list their tasks, break them into subtasks, set due dates and reminders, link each task to a subject, and see what is late, due today or done. Teachers send one task to every student in a subject. Admins manage users, programs, sections, terms, subjects and read the activity log.
 
-The roles are student, teacher and admin, and the backend enforces every permission through the page folder policies, the authorize attributes on the page models and a check of the account on every request. The student owns the tasks and the subtasks, enrolls in subjects, and sees the schedule and the events. The teacher sees everything a student sees, assigns tasks to a subject's students and manages the events. The admin also manages the users, the roles, the programs, the sections, the terms, the subjects and the activity log.
+The roles are student, teacher and admin, and the backend enforces every permission through the page folder policies, the authorize attributes on the page models and a check of the account on every request.
+
+- **Student**: owns personal tasks with full editing. Tasks from a teacher or the admin are read only except for the student's own plan (status, reminder, estimate, private notes and subtasks). Graded tasks are locked. Students only get class tasks for their own section.
+- **Teacher**: has personal tasks and tasks from the admin. A teacher sends tasks only to the classes the admin gave them. A class is one subject in one section, so a teacher with two subjects in a section sees two classes. Teachers manage only their own assignments and events.
+- **Admin**: manages users, roles, programs, sections, terms, subjects, teaching loads and the activity log. Admins can send tasks to a class, a whole section, all teachers or one teacher.
 
 The school data is stored in a SQLite file at `backend/data/student_task_tracker.db`, created on the first run. The tables cover the users, the profiles, the programs, the sections, the terms, the subjects, the weekly meetings, the enrollments, the tasks, the subtasks, the events and the activity logs. Dates are stored in UTC and shown in the time zone set by `App:TimeZoneId`.
+
+The JSON API is same origin by default. To call it from another site, list that site in `Cors:AllowedOrigins`.
 
 The app is C# on .NET Razor Pages over SQLite through Entity Framework Core. The backend folder holds the web app, the database and the JSON API. The frontend folder is a Razor class library with the shared tag helpers, the icons, the design tokens, the styles and the scripts. The app listens on `http://0.0.0.0:5080`, and a JSON API sits under `/api` behind the session cookie.
 
@@ -28,7 +34,7 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 - Added tasks with subtasks, filters, status, priority, reminders and scores.
 - Added subjects, weekly schedule, terms, programs and sections.
 - Added events, profile, teacher task assignment and the admin activity log.
-- Added the JSON API with CORS open to all origins.
+- Added the JSON API.
 
 ### v0.2 (2026-11-28)
 
@@ -107,3 +113,14 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 ### v1.3.4 (2026-12-07)
 
 - Moved the subject heading out of the form on the edit assignment page, so the Type label no longer covers it.
+
+### v1.4.0 (2026-12-07)
+
+- Added teaching loads. An admin gives each teacher a subject and section on the subject page, and teachers can only send tasks to those classes. Existing teachers keep their sections from the meetings and enrollments.
+- Tasks now have a source: your own, a teacher or an admin. Students and teachers edit their own tasks fully and only plan teacher and admin tasks.
+- Admins can send tasks to a class, a section, all teachers or one teacher.
+- Students only receive class tasks for their own section. Changing the section, program or year updates class tasks and removes subjects that are no longer open.
+- Graded tasks can no longer be reopened, and a top score cannot go below a score already given.
+- Teachers can only edit and delete the events they created.
+- A section must match its program and year on the sign up and profile pages.
+- The API is same origin unless `Cors:AllowedOrigins` is set, and responses carry security headers.
