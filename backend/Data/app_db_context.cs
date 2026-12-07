@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ClassAssignment> ClassAssignments => Set<ClassAssignment>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<SubtaskItem> Subtasks => Set<SubtaskItem>();
+    public DbSet<FileAttachment> FileAttachments => Set<FileAttachment>();
     public DbSet<SchoolEvent> Events => Set<SchoolEvent>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
 
@@ -136,6 +137,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(x => x.Title).HasMaxLength(160);
             e.HasOne(x => x.Task).WithMany(x => x.Subtasks).HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<FileAttachment>(e =>
+        {
+            e.Property(x => x.StoredName).HasMaxLength(64);
+            e.Property(x => x.OriginalName).HasMaxLength(120);
+            e.HasIndex(x => x.ClassAssignmentId);
+            e.HasIndex(x => x.TaskId);
+            e.HasOne(x => x.ClassAssignment).WithMany(x => x.Attachments).HasForeignKey(x => x.ClassAssignmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Task).WithMany(x => x.Attachments).HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.UploadedBy).WithMany().HasForeignKey(x => x.UploadedById).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<SchoolEvent>(e =>

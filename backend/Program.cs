@@ -17,6 +17,7 @@ builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddSingleton<AppClock>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<AvatarService>();
+builder.Services.AddSingleton<FileService>();
 builder.Services.AddScoped<ActivityLogger>();
 builder.Services.AddScoped<TaskService>();
 

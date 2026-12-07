@@ -133,6 +133,22 @@ public class ClassAssignment
     public DateTime DueAtUtc { get; set; }
     public double? MaxScore { get; set; }
     public DateTime CreatedAtUtc { get; set; }
+    public List<FileAttachment> Attachments { get; set; } = new();
+}
+
+public class FileAttachment
+{
+    public int Id { get; set; }
+    public int? ClassAssignmentId { get; set; }
+    public ClassAssignment? ClassAssignment { get; set; }
+    public int? TaskId { get; set; }
+    public TaskItem? Task { get; set; }
+    public int? UploadedById { get; set; }
+    public AppUser? UploadedBy { get; set; }
+    public string StoredName { get; set; } = "";
+    public string OriginalName { get; set; } = "";
+    public long Size { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
 }
 
 public class TaskItem
@@ -163,6 +179,7 @@ public class TaskItem
     public DateTime UpdatedAtUtc { get; set; }
     public DateTime? CompletedAtUtc { get; set; }
     public List<SubtaskItem> Subtasks { get; set; } = new();
+    public List<FileAttachment> Attachments { get; set; } = new();
 }
 
 public class SubtaskItem

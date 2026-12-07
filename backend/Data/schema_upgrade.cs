@@ -37,7 +37,21 @@ public static class SchemaUpgrade
         )
         """,
         "CREATE UNIQUE INDEX IF NOT EXISTS IX_TeachingLoads_TeacherId_SubjectId_SectionId ON TeachingLoads (TeacherId, SubjectId, SectionId)",
-        "CREATE INDEX IF NOT EXISTS IX_TeachingLoads_SubjectId_SectionId ON TeachingLoads (SubjectId, SectionId)"
+        "CREATE INDEX IF NOT EXISTS IX_TeachingLoads_SubjectId_SectionId ON TeachingLoads (SubjectId, SectionId)",
+        """
+        CREATE TABLE IF NOT EXISTS FileAttachments (
+            Id INTEGER NOT NULL CONSTRAINT PK_FileAttachments PRIMARY KEY AUTOINCREMENT,
+            ClassAssignmentId INTEGER NULL REFERENCES ClassAssignments(Id) ON DELETE CASCADE,
+            TaskId INTEGER NULL REFERENCES Tasks(Id) ON DELETE CASCADE,
+            UploadedById INTEGER NULL REFERENCES Users(Id) ON DELETE SET NULL,
+            StoredName TEXT NOT NULL,
+            OriginalName TEXT NOT NULL,
+            Size INTEGER NOT NULL,
+            CreatedAtUtc TEXT NOT NULL
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS IX_FileAttachments_ClassAssignmentId ON FileAttachments (ClassAssignmentId)",
+        "CREATE INDEX IF NOT EXISTS IX_FileAttachments_TaskId ON FileAttachments (TaskId)"
     };
 
     private static readonly (string Table, string Column, string Definition)[] Columns =

@@ -9,7 +9,7 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock clock, ActivityLogger logger) : PageModel
+public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock clock, ActivityLogger logger, FileService files) : PageModel
 {
     [BindProperty]
     public EditInput Input { get; set; } = new();
@@ -17,6 +17,8 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
     public int AssignmentId { get; private set; }
     public string SubjectName { get; private set; } = "";
     public bool CanScore { get; private set; } = true;
+    public List<FileAttachment> Materials { get; private set; } = new();
+    public bool CanAddMaterial => Materials.Count < TaskService.MaxMaterials;
     public List<SelectListItem> TypeOptions { get; } = SelectOptions.FromEnum<WorkType>();
     public List<SelectListItem> PriorityOptions { get; } = SelectOptions.FromEnum<WorkPriority>();
 
@@ -61,6 +63,7 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
             DueLocal = clock.ToLocal(assignment.DueAtUtc),
             MaxScore = assignment.MaxScore
         };
+        await LoadMaterialsAsync(id);
         return Page();
     }
 
@@ -81,7 +84,11 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
             ModelState.AddModelError("Input.MaxScore", "Some work is already graded. Keep a top score.");
         else if (Input.MaxScore is not null && graded.Any(s => s > Input.MaxScore))
             ModelState.AddModelError("Input.MaxScore", "A student already scored higher than this top score.");
-        if (!ModelState.IsValid) return Page();
+        if (!ModelState.IsValid)
+        {
+            await LoadMaterialsAsync(id);
+            return Page();
+        }
 
         var now = clock.NowUtc;
         assignment.Title = Input.Title.Trim();
@@ -110,4 +117,65 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
         TempData["toast"] = $"Assignment saved. {linked.Count} tasks updated.";
         return LocalRedirect("/teacher/assignments");
     }
+
+    [RequestSizeLimit(12 * 1024 * 1024)]
+    public async Task<IActionResult> OnPostUploadAsync(int id, IFormFile? file)
+    {
+        var assignment = await tasks.AssignmentsFor(User.Id(), User.Role()).AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+        if (assignment is null) return NotFound();
+
+        if (await db.FileAttachments.CountAsync(f => f.ClassAssignmentId == id) >= TaskService.MaxMaterials)
+            return Fail(id, $"An assignment can hold {TaskService.MaxMaterials} files at most.");
+
+        var saved = await files.SaveAsync(file);
+        if (saved.Error is not null) return Fail(id, saved.Error);
+
+        db.FileAttachments.Add(new FileAttachment
+        {
+            ClassAssignmentId = id,
+            UploadedById = User.Id(),
+            StoredName = saved.StoredName!,
+            OriginalName = saved.OriginalName!,
+            Size = saved.Size,
+            CreatedAtUtc = clock.NowUtc
+        });
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch
+        {
+            files.Delete(saved.StoredName);
+            throw;
+        }
+        await logger.LogAsync(User.Id(), "Attach", "Assignment", id, saved.OriginalName);
+        TempData["toast"] = "File added.";
+        return LocalRedirect($"/teacher/assignments/edit/{id}");
+    }
+
+    public async Task<IActionResult> OnPostRemoveFileAsync(int id, int fileId)
+    {
+        var assignment = await tasks.AssignmentsFor(User.Id(), User.Role()).AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+        if (assignment is null) return NotFound();
+
+        var file = await db.FileAttachments.FirstOrDefaultAsync(f => f.Id == fileId && f.ClassAssignmentId == id);
+        if (file is null) return NotFound();
+
+        db.FileAttachments.Remove(file);
+        await db.SaveChangesAsync();
+        files.Delete(file.StoredName);
+        await logger.LogAsync(User.Id(), "Detach", "Assignment", id, file.OriginalName);
+        TempData["toast"] = "File removed.";
+        return LocalRedirect($"/teacher/assignments/edit/{id}");
+    }
+
+    private IActionResult Fail(int id, string message)
+    {
+        TempData["toast_kind"] = "error";
+        TempData["toast"] = message;
+        return LocalRedirect($"/teacher/assignments/edit/{id}");
+    }
+
+    private async Task LoadMaterialsAsync(int id) =>
+        Materials = await db.FileAttachments.AsNoTracking().Where(f => f.ClassAssignmentId == id).OrderBy(f => f.Id).ToListAsync();
 }

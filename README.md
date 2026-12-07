@@ -132,3 +132,11 @@ The shared pieces other systems can reuse are the tag helpers (`ui-button`, `ui-
 - The profile page now shows your role, and for students the program, year, section and each subject with its teacher. Teachers see their sections, subjects and student counts. Admins see school totals.
 - Changing a role now removes class tasks and enrollments that belong to the old role and clears a student's program, year and section. Graded tasks and personal tasks are kept.
 - Admins can no longer reset their own password from the users table. They use the profile page.
+
+### v1.5.0 (2026-12-07)
+
+- Teachers and admins can attach PDF or DOCX files when they assign a task, and add or remove files later on the edit page, up to 5 files of 10 MB each.
+- Recipients open those files from the task page. Students can upload up to 3 PDF or DOCX files as their answer, and remove them until the task is graded.
+- Teachers see each student's answer files on the assignment progress page. Files only open for the people who own the task, the teacher who sent it and admins. PDFs open in the browser, DOCX files download.
+- Files are checked for a real PDF or DOCX structure, not only the name. Files are removed from disk when an assignment is cancelled or a user is deleted or changes role.
+- Fixed the task list so own tasks come first, then teacher tasks, then admin tasks.

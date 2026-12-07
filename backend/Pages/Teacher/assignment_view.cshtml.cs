@@ -57,12 +57,14 @@ public class AssignmentViewModel(AppDbContext db, TaskService tasks, ActivityLog
     private async Task<bool> LoadAsync(int id)
     {
         var assignment = await TaskService.WithTarget(tasks.AssignmentsFor(User.Id(), User.Role())).AsNoTracking()
+            .Include(a => a.Attachments)
             .FirstOrDefaultAsync(a => a.Id == id);
         if (assignment is null) return false;
         Assignment = assignment;
 
         Rows = await db.Tasks.AsNoTracking()
             .Include(t => t.Owner).ThenInclude(o => o!.Profile).ThenInclude(p => p!.Section).ThenInclude(s => s!.Program)
+            .Include(t => t.Attachments)
             .Where(t => t.ClassAssignmentId == id)
             .OrderBy(t => t.Owner!.LastName).ThenBy(t => t.Owner!.FirstName)
             .ToListAsync();

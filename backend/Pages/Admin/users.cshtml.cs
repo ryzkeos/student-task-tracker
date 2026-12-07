@@ -8,7 +8,7 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogger logger) : PageModel
+public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogger logger, FileService files) : PageModel
 {
     public const int PageSize = 20;
 
@@ -59,14 +59,16 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         }
 
         var released = 0;
+        List<string> stored;
         await using (var transaction = await db.Database.BeginTransactionAsync())
         {
             if (user.Role == UserRole.Teacher) released = await ReleaseSubjectsAsync(id);
-            await ClearRoleDataAsync(id, user.Role);
+            stored = await ClearRoleDataAsync(id, user.Role);
             user.Role = role;
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
         }
+        foreach (var name in stored) files.Delete(name);
         await logger.LogAsync(User.Id(), "ChangeRole", "User", id, role.ToString());
         TempData["toast"] = released > 0 ? $"Role updated. {released} subjects now have no teacher." : "Role updated.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
@@ -111,22 +113,30 @@ public class UsersModel(AppDbContext db, PasswordService passwords, ActivityLogg
         if (user.Role == UserRole.Admin && await db.Users.CountAsync(u => u.Role == UserRole.Admin) <= 1)
             return Fail("Keep at least one admin.");
 
+        var stored = await db.FileAttachments.AsNoTracking()
+            .Where(f => f.TaskId != null && db.Tasks.Any(t => t.Id == f.TaskId && t.OwnerId == id))
+            .Select(f => f.StoredName).ToListAsync();
         db.Users.Remove(user);
         await db.SaveChangesAsync();
+        foreach (var name in stored) files.Delete(name);
         await logger.LogAsync(User.Id(), "Delete", "User", id, user.Email);
         TempData["toast"] = "User deleted.";
         return LocalRedirect(PageHelpers.BackTo(Request, "/admin/users"));
     }
 
-    private async Task ClearRoleDataAsync(int userId, UserRole previous)
+    private async Task<List<string>> ClearRoleDataAsync(int userId, UserRole previous)
     {
+        var stored = await db.FileAttachments.AsNoTracking()
+            .Where(f => f.TaskId != null && db.Tasks.Any(t => t.Id == f.TaskId && t.OwnerId == userId && t.ClassAssignmentId != null && t.Score == null))
+            .Select(f => f.StoredName).ToListAsync();
         await db.Tasks.Where(t => t.OwnerId == userId && t.ClassAssignmentId != null && t.Score == null).ExecuteDeleteAsync();
-        if (previous != UserRole.Student) return;
+        if (previous != UserRole.Student) return stored;
         await db.Enrollments.Where(e => e.StudentId == userId).ExecuteDeleteAsync();
         await db.Profiles.Where(p => p.UserId == userId).ExecuteUpdateAsync(s => s
             .SetProperty(p => p.SectionId, (int?)null)
             .SetProperty(p => p.ProgramId, (int?)null)
             .SetProperty(p => p.YearLevel, (int?)null));
+        return stored;
     }
 
     private async Task<int> ReleaseSubjectsAsync(int teacherId)

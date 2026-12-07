@@ -95,6 +95,27 @@ public class TaskService(AppDbContext db, AppClock clock)
                 && (a.SectionId == null || l.SectionId == a.SectionId)));
     }
 
+    public const int MaxMaterials = 5;
+    public const int MaxSubmissions = 3;
+
+    public async Task<bool> CanOpenFileAsync(FileAttachment file, int userId, UserRole role)
+    {
+        if (role == UserRole.Admin) return true;
+        if (file.ClassAssignmentId is int assignmentId)
+        {
+            if (await db.ClassAssignments.AnyAsync(a => a.Id == assignmentId && a.AssignedById == userId)) return true;
+            return await db.Tasks.AnyAsync(t => t.ClassAssignmentId == assignmentId && t.OwnerId == userId);
+        }
+        if (file.TaskId is int taskId)
+        {
+            if (await db.Tasks.AnyAsync(t => t.Id == taskId && t.OwnerId == userId)) return true;
+            if (role != UserRole.Teacher) return false;
+            var parent = await db.Tasks.Where(t => t.Id == taskId).Select(t => t.ClassAssignmentId).FirstOrDefaultAsync();
+            return parent is int parentId && await AssignmentsFor(userId, role).AnyAsync(a => a.Id == parentId);
+        }
+        return false;
+    }
+
     public static IQueryable<ClassAssignment> WithTarget(IQueryable<ClassAssignment> query) =>
         query.Include(a => a.Subject).Include(a => a.Section).ThenInclude(s => s!.Program).Include(a => a.TargetUser);
 

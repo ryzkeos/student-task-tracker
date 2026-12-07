@@ -85,6 +85,66 @@
         </ui-row>
     </section>
 
+    @if (Model.Materials.Count > 0)
+    {
+        <section class="card" aria-label="Files from the sender">
+            <ui-section-head title="Files"><span>@Model.Materials.Count</span></ui-section-head>
+            <div class="line_list">
+                @foreach (var file in Model.Materials)
+                {
+                    <div class="line_item">
+                        <span class="line_item_text" title="@file.OriginalName"><a href="/media/files/@file.Id" target="_blank" rel="noopener noreferrer">@file.OriginalName</a> <span class="line_item_meta">@FileService.FormatSize(file.Size)</span></span>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.CanSubmit || Model.Submissions.Count > 0)
+    {
+        <section class="card" aria-label="My answer files">
+            <ui-section-head title="My Answer"><span>@Model.Submissions.Count of @TaskService.MaxSubmissions</span></ui-section-head>
+            @if (Model.Submissions.Count == 0)
+            {
+                <p>You have not uploaded an answer yet.</p>
+            }
+            else
+            {
+                <div class="line_list">
+                    @foreach (var file in Model.Submissions)
+                    {
+                        <div class="line_item">
+                            <span class="line_item_text" title="@file.OriginalName"><a href="/media/files/@file.Id" target="_blank" rel="noopener noreferrer">@file.OriginalName</a> <span class="line_item_meta">@FileService.FormatSize(file.Size)</span></span>
+                            @if (Model.CanSubmit)
+                            {
+                                <form method="post" asp-page-handler="RemoveFile" asp-route-id="@task.Id" asp-route-fileId="@file.Id" class="inline_form">
+                                    <ui-button type="submit" variant="ghost" icon="trash" icon-only="true">Remove File</ui-button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            @if (Model.CanAddSubmission)
+            {
+                <form method="post" asp-page-handler="Upload" asp-route-id="@task.Id" enctype="multipart/form-data">
+                    <div class="file_pick">
+                        <label for="answer_file">Upload Your Answer</label>
+                        <input id="answer_file" type="file" name="file" accept="@FileService.Accept" required />
+                        <p class="line_item_meta">@FileService.Hint</p>
+                    </div>
+                    <ui-row justify="evenly">
+                        <ui-button type="submit" variant="primary" icon="send">Upload File</ui-button>
+                    </ui-row>
+                </form>
+            }
+            else if (!Model.CanSubmit)
+            {
+                <p class="line_item_meta">Files can no longer be changed on this task.</p>
+            }
+        </section>
+    }
+
     @if (Model.Subtasks.Count > 0)
     {
         <section class="card" aria-label="Subtasks">

@@ -18,7 +18,7 @@
     else
     {
         <section class="card" aria-label="Assignment details">
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 <div class="field_row">
                     <ui-field asp-for="Input.Target" label="Send To" items="Model.TargetOptions" required="true" />
                     <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
@@ -27,6 +27,12 @@
                 <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
                 <ui-field asp-for="Input.Description" label="Instructions" type="textarea" rows="4" max-length="2000" />
                 <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
+                <div class="file_pick">
+                    <label for="attachment_file">Attach A File</label>
+                    <input id="attachment_file" type="file" name="Attachment" accept="@FileService.Accept" />
+                    <p class="line_item_meta">@FileService.Hint</p>
+                    <span asp-validation-for="Attachment" class="ui_field_error"></span>
+                </div>
                 <div class="field_row">
                     <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
                     <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />

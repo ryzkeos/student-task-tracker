@@ -1184,3 +1184,15 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
   height: 100%;
   object-fit: cover;
 }
+
+.file_pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space_2, 0.5rem);
+  margin-block: var(--space_3, 0.75rem);
+}
+
+.file_pick input[type="file"] {
+  max-width: 100%;
+  min-width: 0;
+}

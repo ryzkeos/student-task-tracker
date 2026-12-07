@@ -7,7 +7,7 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class AssignmentsModel(AppDbContext db, TaskService tasks, ActivityLogger logger) : PageModel
+public class AssignmentsModel(AppDbContext db, TaskService tasks, ActivityLogger logger, FileService files) : PageModel
 {
     public record AssignmentRow(ClassAssignment Assignment, int Total, int Done, int InProgress);
 
@@ -34,9 +34,14 @@ public class AssignmentsModel(AppDbContext db, TaskService tasks, ActivityLogger
         var assignment = await tasks.AssignmentsFor(User.Id(), User.Role()).FirstOrDefaultAsync(a => a.Id == id);
         if (assignment is null) return NotFound();
 
+        var stored = await db.FileAttachments.AsNoTracking()
+            .Where(f => f.ClassAssignmentId == id
+                || (f.TaskId != null && db.Tasks.Any(t => t.Id == f.TaskId && t.ClassAssignmentId == id && t.Status == WorkStatus.Todo)))
+            .Select(f => f.StoredName).ToListAsync();
         var removed = await db.Tasks.Where(t => t.ClassAssignmentId == id && t.Status == WorkStatus.Todo).ExecuteDeleteAsync();
         db.ClassAssignments.Remove(assignment);
         await db.SaveChangesAsync();
+        foreach (var name in stored) files.Delete(name);
         await logger.LogAsync(User.Id(), "Cancel", "Assignment", id, $"{assignment.Title}, {removed} unstarted tasks removed");
 
         TempData["toast"] = $"Assignment cancelled. {removed} unstarted tasks removed.";

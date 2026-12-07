@@ -9,10 +9,13 @@ using StudentTaskTracker.Services;
 
 namespace StudentTaskTracker.Pages;
 
-public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, ActivityLogger logger) : PageModel
+public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, ActivityLogger logger, FileService files) : PageModel
 {
     [BindProperty]
     public AssignInput Input { get; set; } = new();
+
+    [BindProperty]
+    public IFormFile? Attachment { get; set; }
 
     public List<SelectListItem> TargetOptions { get; private set; } = new();
     public List<SelectListItem> TypeOptions { get; } = SelectOptions.FromEnum<WorkType>();
@@ -79,6 +82,7 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
         Input.DueLocal = clock.TodayLocal.AddDays(7).AddHours(23).AddMinutes(59);
     }
 
+    [RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<IActionResult> OnPostAsync()
     {
         await LoadOptionsAsync();
@@ -119,6 +123,21 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
             return Page();
         }
 
+        string? storedName = null, originalName = null;
+        long storedSize = 0;
+        if (Attachment is { Length: > 0 })
+        {
+            var saved = await files.SaveAsync(Attachment);
+            if (saved.Error is not null)
+            {
+                ModelState.AddModelError("Attachment", saved.Error);
+                return Page();
+            }
+            storedName = saved.StoredName;
+            originalName = saved.OriginalName;
+            storedSize = saved.Size;
+        }
+
         var assignment = new ClassAssignment
         {
             SubjectId = target.SubjectId,
@@ -138,7 +157,17 @@ public class AssignModel(AppDbContext db, TaskService tasks, AppClock clock, Act
         };
         db.ClassAssignments.Add(assignment);
         foreach (var ownerId in recipients) db.Tasks.Add(TaskService.ForRecipient(assignment, ownerId, now));
-        await db.SaveChangesAsync();
+        if (storedName is not null)
+            db.FileAttachments.Add(new FileAttachment { ClassAssignment = assignment, UploadedById = senderId, StoredName = storedName, OriginalName = originalName!, Size = storedSize, CreatedAtUtc = now });
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch
+        {
+            files.Delete(storedName);
+            throw;
+        }
 
         var noun = toTeachers ? (recipients.Count == 1 ? "teacher" : "teachers") : (recipients.Count == 1 ? "student" : "students");
         await logger.LogAsync(senderId, "Assign", "Assignment", assignment.Id, $"{assignment.Title} to {recipients.Count} {noun}");
