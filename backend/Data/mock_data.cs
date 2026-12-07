@@ -206,6 +206,19 @@ public static class MockData
         }
         db.SaveChanges();
 
+        foreach (var subject in subjects)
+        {
+            if (subject.TeacherId is not int teacherId) continue;
+            var sectionIds = db.Meetings.Where(m => m.SubjectId == subject.Id && m.SectionId != null)
+                .Select(m => m.SectionId!.Value).Distinct().ToList();
+            foreach (var sectionId in sectionIds)
+            {
+                if (db.TeachingLoads.Any(l => l.TeacherId == teacherId && l.SubjectId == subject.Id && l.SectionId == sectionId)) continue;
+                db.TeachingLoads.Add(new TeachingLoad { TeacherId = teacherId, SubjectId = subject.Id, SectionId = sectionId });
+            }
+        }
+        db.SaveChanges();
+
         var enrolled = new Dictionary<int, List<Subject>>();
         var roster = subjects.ToDictionary(s => s.Id, _ => new List<int>());
         var enrollmentCount = 0;

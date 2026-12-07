@@ -58,6 +58,7 @@ public class TaskService(AppDbContext db, AppClock clock)
             OwnerId = studentId,
             SubjectId = assignment.SubjectId,
             AssignedById = assignment.AssignedById,
+            Origin = assignment.Origin,
             Title = assignment.Title,
             Description = assignment.Description,
             LinkUrl = assignment.LinkUrl,

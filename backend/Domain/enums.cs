@@ -7,6 +7,19 @@ public enum UserRole
     Admin = 2
 }
 
+public enum TaskOrigin
+{
+    Personal,
+    Teacher,
+    Admin
+}
+
+public enum AssignAudience
+{
+    Students,
+    Teachers
+}
+
 public enum WorkType
 {
     Assignment,

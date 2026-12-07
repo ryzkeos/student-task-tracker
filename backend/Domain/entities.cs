@@ -101,11 +101,28 @@ public class Enrollment
     public DateTime EnrolledAtUtc { get; set; }
 }
 
+public class TeachingLoad
+{
+    public int Id { get; set; }
+    public int TeacherId { get; set; }
+    public AppUser? Teacher { get; set; }
+    public int SubjectId { get; set; }
+    public Subject? Subject { get; set; }
+    public int SectionId { get; set; }
+    public Section? Section { get; set; }
+}
+
 public class ClassAssignment
 {
     public int Id { get; set; }
-    public int SubjectId { get; set; }
+    public int? SubjectId { get; set; }
     public Subject? Subject { get; set; }
+    public int? SectionId { get; set; }
+    public Section? Section { get; set; }
+    public TaskOrigin Origin { get; set; } = TaskOrigin.Teacher;
+    public AssignAudience Audience { get; set; } = AssignAudience.Students;
+    public int? TargetUserId { get; set; }
+    public AppUser? TargetUser { get; set; }
     public int? AssignedById { get; set; }
     public AppUser? AssignedBy { get; set; }
     public string Title { get; set; } = "";
@@ -128,6 +145,8 @@ public class TaskItem
     public string Title { get; set; } = "";
     public string? Description { get; set; }
     public string? LinkUrl { get; set; }
+    public string? Notes { get; set; }
+    public TaskOrigin Origin { get; set; } = TaskOrigin.Personal;
     public WorkType Type { get; set; } = WorkType.Assignment;
     public WorkPriority Priority { get; set; } = WorkPriority.Medium;
     public WorkStatus Status { get; set; } = WorkStatus.Todo;

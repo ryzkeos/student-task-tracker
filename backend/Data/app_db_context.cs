@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Subject> Subjects => Set<Subject>();
     public DbSet<ClassMeeting> Meetings => Set<ClassMeeting>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<TeachingLoad> TeachingLoads => Set<TeachingLoad>();
     public DbSet<ClassAssignment> ClassAssignments => Set<ClassAssignment>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<SubtaskItem> Subtasks => Set<SubtaskItem>();
@@ -88,8 +89,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(x => x.Subject).WithMany(x => x.Enrollments).HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        b.Entity<TeachingLoad>(e =>
+        {
+            e.HasIndex(x => new { x.TeacherId, x.SubjectId, x.SectionId }).IsUnique();
+            e.HasIndex(x => new { x.SubjectId, x.SectionId });
+            e.HasOne(x => x.Teacher).WithMany().HasForeignKey(x => x.TeacherId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Subject).WithMany().HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Section).WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         b.Entity<ClassAssignment>(e =>
         {
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Audience).HasConversion<string>().HasMaxLength(16);
+            e.HasOne(x => x.Section).WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.TargetUser).WithMany().HasForeignKey(x => x.TargetUserId).OnDelete(DeleteBehavior.SetNull);
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.Description).HasMaxLength(2000);
             e.Property(x => x.LinkUrl).HasMaxLength(500);
@@ -103,6 +117,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<TaskItem>(e =>
         {
             e.HasOne(x => x.ClassAssignment).WithMany().HasForeignKey(x => x.ClassAssignmentId).OnDelete(DeleteBehavior.SetNull);
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Notes).HasMaxLength(1000);
             e.Property(x => x.Title).HasMaxLength(160);
             e.Property(x => x.Description).HasMaxLength(2000);
             e.Property(x => x.LinkUrl).HasMaxLength(500);
