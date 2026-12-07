@@ -11,6 +11,7 @@ public class UiFileDropTagHelper : TagHelper
     public string Title { get; set; } = "Choose A File";
     public string? Hint { get; set; }
     public string? Accept { get; set; }
+    public bool Optional { get; set; }
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
@@ -22,6 +23,7 @@ public class UiFileDropTagHelper : TagHelper
         output.TagMode = TagMode.StartTagAndEndTag;
         output.AddClass("file_drop");
         output.Attributes.SetAttribute("data-file-drop", "true");
+        if (Optional) output.Attributes.SetAttribute("data-file-optional", "true");
         output.Content.SetHtmlContent(
             $"<input id=\"{id}\" type=\"file\" name=\"{encoder.Encode(Name)}\" accept=\"{encoder.Encode(Accept ?? "")}\" tabindex=\"-1\" />" +
             $"<div class=\"file_drop_area\" role=\"button\" tabindex=\"0\" data-file-trigger=\"{id}\">" +
@@ -30,7 +32,8 @@ public class UiFileDropTagHelper : TagHelper
             $"<span class=\"file_drop_hint\">Click to browse or drop a file here</span>" +
             hint +
             "<span class=\"file_drop_name\" data-file-name hidden></span>" +
-            "</div>");
+            "</div>" +
+            $"<button type=\"button\" class=\"file_drop_clear\" data-file-clear aria-label=\"Clear File\" title=\"Clear File\" hidden>{Icons.Svg("x")}</button>");
     }
 }
 

@@ -1424,8 +1424,37 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 }
 
 .file_drop {
+  position: relative;
   display: flex;
   min-width: 0;
+}
+
+.file_drop_clear {
+  position: absolute;
+  top: var(--space_2);
+  right: var(--space_2);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface_hover);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.file_drop_clear:hover {
+  background: var(--border_strong);
+}
+
+.file_drop_clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.file_drop_clear[hidden] {
+  display: none;
 }
 
 .file_drop input[type="file"] {
