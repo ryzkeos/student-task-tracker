@@ -31,7 +31,9 @@ public class AssignmentViewModel(AppDbContext db, TaskService tasks, ActivityLog
         if (task is null) return NotFound();
 
         string? error = null;
-        if (assignment.MaxScore is null) error = "Set a top score on the assignment before grading.";
+        if (score is not null && !double.IsFinite(score.Value)) error = "Enter a valid score.";
+        else if (assignment.Audience != AssignAudience.Students) error = "Only student work can be graded.";
+        else if (assignment.MaxScore is null) error = "Set a top score on the assignment before grading.";
         else if (task.Status != WorkStatus.Done) error = "Only finished work can be graded.";
         else if (score is < 0) error = "Enter a score of 0 or more.";
         else if (score > assignment.MaxScore) error = "Score cannot be higher than the top score.";
@@ -54,8 +56,8 @@ public class AssignmentViewModel(AppDbContext db, TaskService tasks, ActivityLog
 
     private async Task<bool> LoadAsync(int id)
     {
-        var assignment = await tasks.AssignmentsFor(User.Id(), User.Role()).AsNoTracking()
-            .Include(a => a.Subject).FirstOrDefaultAsync(a => a.Id == id);
+        var assignment = await TaskService.WithTarget(tasks.AssignmentsFor(User.Id(), User.Role())).AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id);
         if (assignment is null) return false;
         Assignment = assignment;
 

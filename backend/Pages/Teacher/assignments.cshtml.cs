@@ -15,8 +15,8 @@ public class AssignmentsModel(AppDbContext db, TaskService tasks, ActivityLogger
 
     public async Task OnGetAsync()
     {
-        var items = await tasks.AssignmentsFor(User.Id(), User.Role())
-            .Include(a => a.Subject).OrderByDescending(a => a.CreatedAtUtc).Take(100).ToListAsync();
+        var items = await TaskService.WithTarget(tasks.AssignmentsFor(User.Id(), User.Role()))
+            .OrderByDescending(a => a.CreatedAtUtc).Take(100).ToListAsync();
         var ids = items.Select(a => a.Id).ToList();
         var states = await db.Tasks.AsNoTracking()
             .Where(t => t.ClassAssignmentId != null && ids.Contains(t.ClassAssignmentId.Value))

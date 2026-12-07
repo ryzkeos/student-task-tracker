@@ -10,7 +10,7 @@
     </ui-page-head>
 
     <section class="card" aria-label="Assignment details">
-        <ui-section-head title="@Model.SubjectName" level="h3"><span>Subject</span></ui-section-head>
+        <ui-section-head title="@Model.SubjectName" level="h3"><span>Sent To</span></ui-section-head>
         <form method="post">
             <div class="field_row">
                 <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
@@ -21,7 +21,10 @@
             <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
             <div class="field_row">
                 <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
-                <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />
+                @if (Model.CanScore)
+                {
+                    <ui-field asp-for="Input.MaxScore" label="Top Score" type="number" step="any" min="0" input-mode="decimal" />
+                }
             </div>
             <ui-row justify="evenly">
                 <ui-button href="/teacher/assignments" variant="secondary" icon="x">Cancel</ui-button>

@@ -24,7 +24,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Title</th>
-                        <th scope="col">Subject</th>
+                        <th scope="col">Sent To</th>
                         <th data-align="center" scope="col">Due</th>
                         <th data-align="center" scope="col">Progress</th>
                         <th data-align="center" scope="col">Actions</th>
@@ -39,7 +39,11 @@
                             <td class="cell_truncate">
                                 @if (a.Subject is not null)
                                 {
-                                    <span class="subject_tag"><span class="subject_dot" style="--dot:@a.Subject.Color"></span><span>@a.Subject.Code</span></span>
+                                    <span class="subject_tag"><span class="subject_dot" style="--dot:@a.Subject.Color"></span><span>@TaskService.TargetLabel(a)</span></span>
+                                }
+                                else
+                                {
+                                    <span>@TaskService.TargetLabel(a)</span>
                                 }
                             </td>
                             <td data-align="center">@Clock.DateTimeText(a.DueAtUtc)</td>

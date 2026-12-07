@@ -16,6 +16,7 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
 
     public int AssignmentId { get; private set; }
     public string SubjectName { get; private set; } = "";
+    public bool CanScore { get; private set; } = true;
     public List<SelectListItem> TypeOptions { get; } = SelectOptions.FromEnum<WorkType>();
     public List<SelectListItem> PriorityOptions { get; } = SelectOptions.FromEnum<WorkPriority>();
 
@@ -43,12 +44,13 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var assignment = await tasks.AssignmentsFor(User.Id(), User.Role()).AsNoTracking()
-            .Include(a => a.Subject).FirstOrDefaultAsync(a => a.Id == id);
+        var assignment = await TaskService.WithTarget(tasks.AssignmentsFor(User.Id(), User.Role())).AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id);
         if (assignment is null) return NotFound();
 
         AssignmentId = id;
-        SubjectName = $"{assignment.Subject?.Code} {assignment.Subject?.Name}".Trim();
+        SubjectName = TaskService.TargetLabel(assignment);
+        CanScore = assignment.Audience == AssignAudience.Students;
         Input = new EditInput
         {
             Title = assignment.Title,
@@ -64,14 +66,21 @@ public class AssignmentEditModel(AppDbContext db, TaskService tasks, AppClock cl
 
     public async Task<IActionResult> OnPostAsync(int id)
     {
-        var assignment = await tasks.AssignmentsFor(User.Id(), User.Role())
-            .Include(a => a.Subject).FirstOrDefaultAsync(a => a.Id == id);
+        var assignment = await TaskService.WithTarget(tasks.AssignmentsFor(User.Id(), User.Role()))
+            .FirstOrDefaultAsync(a => a.Id == id);
         if (assignment is null) return NotFound();
 
         AssignmentId = id;
-        SubjectName = $"{assignment.Subject?.Code} {assignment.Subject?.Name}".Trim();
+        SubjectName = TaskService.TargetLabel(assignment);
+        CanScore = assignment.Audience == AssignAudience.Students;
+        if (!CanScore) Input.MaxScore = null;
         if (!string.IsNullOrWhiteSpace(Input.LinkUrl) && PageHelpers.SafeUrl(Input.LinkUrl) is null)
             ModelState.AddModelError("Input.LinkUrl", "Enter a valid web link.");
+        var graded = await db.Tasks.AsNoTracking().Where(t => t.ClassAssignmentId == id && t.Score != null).Select(t => t.Score!.Value).ToListAsync();
+        if (graded.Count > 0 && Input.MaxScore is null)
+            ModelState.AddModelError("Input.MaxScore", "Some work is already graded. Keep a top score.");
+        else if (Input.MaxScore is not null && graded.Any(s => s > Input.MaxScore))
+            ModelState.AddModelError("Input.MaxScore", "A student already scored higher than this top score.");
         if (!ModelState.IsValid) return Page();
 
         var now = clock.NowUtc;

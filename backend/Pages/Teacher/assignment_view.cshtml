@@ -6,7 +6,7 @@
 }
 
 <div class="page_stack">
-    <ui-page-head title="@a.Title" subtitle="@(a.Subject?.Code) due @Clock.DateTimeText(a.DueAtUtc)">
+    <ui-page-head title="@a.Title" subtitle="@TaskService.TargetLabel(a) due @Clock.DateTimeText(a.DueAtUtc)">
         <ui-button href="/teacher/assignments" variant="secondary" icon="back">Back</ui-button>
         <ui-button href="/teacher/assignments/edit/@a.Id" variant="secondary" icon="edit">Edit</ui-button>
     </ui-page-head>
@@ -24,7 +24,7 @@
     @if (Model.Rows.Count == 0)
     {
         <section class="card">
-            <ui-empty-state icon="users" title="No Students Yet" body="Students who enroll in this subject receive the task and show up here."></ui-empty-state>
+            <ui-empty-state icon="users" title="No Recipients Yet" body="People who match this assignment receive the task and show up here."></ui-empty-state>
         </section>
     }
     else
@@ -33,7 +33,7 @@
             <table class="data_table">
                 <thead>
                     <tr>
-                        <th scope="col">Student</th>
+                        <th scope="col">Recipient</th>
                         <th scope="col">Section</th>
                         <th data-align="center" scope="col">Status</th>
                         <th data-align="center" scope="col">Finished</th>
@@ -46,7 +46,7 @@
                         var student = task.Owner!;
                         <tr>
                             <td class="cell_truncate" title="@student.FullName">@student.LastName, @student.FirstName</td>
-                            <td class="cell_truncate">@PageHelpers.SectionLabel(student.Profile?.Section)</td>
+                            <td class="cell_truncate">@(student.Role == UserRole.Student ? PageHelpers.SectionLabel(student.Profile?.Section) : "Teacher")</td>
                             <td data-align="center">
                                 <ui-chip kind="@TaskListModel.StatusKind(task.Status)" icon="@TaskListModel.StatusIcon(task.Status)">@SelectOptions.Humanize(task.Status.ToString())</ui-chip>
                             </td>
