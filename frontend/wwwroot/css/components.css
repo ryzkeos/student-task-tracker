@@ -1223,8 +1223,9 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 .schedule_text {
   display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space_1);
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: var(--space_3);
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1236,6 +1237,11 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 .schedule_text:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+.schedule_code,
+.schedule_meta {
+  flex: none;
 }
 
 .schedule_code {
@@ -1276,7 +1282,34 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
 }
 
 .actions_row {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.actions_row > * {
+  flex: 0 0 auto;
+}
+
+.data_table td,
+.data_table th {
+  white-space: nowrap;
+}
+
+.data_table td.cell_actions {
+  width: 1%;
+}
+
+.subject_tag_scroll {
+  display: flex;
+  max-width: 20rem;
+}
+
+.subject_text {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
 }
 
 .score_form {

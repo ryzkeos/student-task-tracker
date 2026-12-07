@@ -62,14 +62,14 @@
                     @foreach (var row in Model.Rows)
                     {
                         <tr>
-                            <td class="cell_truncate" title="@row.Subject.Code @row.Subject.Name">
-                                <span class="subject_tag"><span class="subject_dot" style="--dot:@row.Subject.Color"></span><span>@row.Subject.Code @row.Subject.Name</span></span>
+                            <td title="@row.Subject.Code @row.Subject.Name">
+                                <span class="subject_tag subject_tag_scroll" style="--dot:@row.Subject.Color"><span class="subject_dot"></span><span class="subject_text" tabindex="0">@row.Subject.Code @row.Subject.Name</span></span>
                             </td>
                             <td class="cell_truncate">@(row.Subject.Teacher?.FullName ?? "Not Assigned")</td>
                             <td data-align="center">@row.Subject.Units</td>
                             <td class="cell_truncate">@Model.MeetingSummary(row.Subject)</td>
                             <td data-align="center">@row.StudentCount</td>
-                            <td data-align="center">
+                            <td data-align="center" class="cell_actions">
                                 <ui-row justify="center" class="actions_row">
                                     @if (Model.CanEnroll && !row.IsEnrolled && !row.CanJoin)
                                     {
