@@ -26,19 +26,19 @@
                     <ui-section-head title="@day.Day.ToString()" level="h3"><span>@day.Meetings.Count</span></ui-section-head>
                     @if (day.Meetings.Count == 0)
                     {
-                        <p class="stat_label">No Classes</p>
+                        <p class="schedule_empty">No Classes</p>
                     }
                     else
                     {
-                        <div class="line_list">
+                        <div class="schedule_list">
                             @foreach (var meeting in day.Meetings)
                             {
-                                <div class="line_item" title="@meeting.Subject!.Name">
-                                    <span class="line_item_text subject_tag">
-                                        <span class="subject_dot" style="--dot:@meeting.Subject.Color"></span>
-                                        <span>@meeting.Subject.Code</span>
-                                    </span>
-                                    <span class="line_item_meta">@(User.IsStaff() ? PageHelpers.SectionLabel(meeting.Section) + ", " : "")@Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)</span>
+                                <div class="schedule_item" style="--dot:@meeting.Subject!.Color" title="@meeting.Subject.Name">
+                                    <span class="subject_dot"></span>
+                                    <div class="schedule_text" tabindex="0">
+                                        <span class="schedule_code">@meeting.Subject.Code</span>
+                                        <span class="schedule_meta">@(User.IsStaff() ? PageHelpers.SectionLabel(meeting.Section) + ", " : "")@Clock.Time(meeting.StartTime) to @Clock.Time(meeting.EndTime)</span>
+                                    </div>
                                 </div>
                             }
                         </div>

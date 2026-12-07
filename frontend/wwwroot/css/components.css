@@ -1196,3 +1196,122 @@ textarea.ui_field_input:not(:placeholder-shown) ~ .ui_field_label,
   max-width: 100%;
   min-width: 0;
 }
+
+.schedule_list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space_2);
+}
+
+.schedule_item {
+  display: flex;
+  align-items: center;
+  gap: var(--space_3);
+  min-width: 0;
+  padding: var(--space_3);
+  border: var(--border_width) solid var(--border);
+  border-left: 3px solid var(--dot, var(--info));
+  border-radius: var(--radius_medium);
+  background: var(--surface);
+  transition: background var(--duration) var(--ease_out);
+}
+
+.schedule_item:hover {
+  background: var(--surface_hover);
+}
+
+.schedule_text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space_1);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  border-radius: var(--radius_small);
+}
+
+.schedule_text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.schedule_code {
+  font-weight: 600;
+}
+
+.schedule_meta {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule_empty {
+  margin: 0;
+  padding: var(--space_3);
+  border: var(--border_width) dashed var(--border);
+  border-radius: var(--radius_medium);
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+  text-align: center;
+}
+
+.btn_compact {
+  min-height: 2.5rem;
+  height: 2.5rem;
+}
+
+.btn_compact.btn_icon {
+  width: 2.5rem;
+}
+
+.table_action {
+  min-width: 6.5rem;
+}
+
+.row > .inline_form {
+  flex: 0 0 auto;
+}
+
+.actions_row {
+  flex-wrap: wrap;
+}
+
+.score_form {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space_2);
+  margin: 0;
+}
+
+.score_input {
+  width: 5.5rem;
+  min-height: 2.5rem;
+  height: 2.5rem;
+  padding: 0 var(--space_3);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.score_input::-webkit-outer-spin-button,
+.score_input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.score_max {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule_item {
+    transition: none;
+  }
+}

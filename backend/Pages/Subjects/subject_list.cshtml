@@ -70,7 +70,7 @@
                             <td class="cell_truncate">@Model.MeetingSummary(row.Subject)</td>
                             <td data-align="center">@row.StudentCount</td>
                             <td data-align="center">
-                                <ui-row justify="evenly">
+                                <ui-row justify="center" class="actions_row">
                                     @if (Model.CanEnroll && !row.IsEnrolled && !row.CanJoin)
                                     {
                                         <ui-chip kind="info" icon="lock">Closed</ui-chip>
@@ -80,11 +80,11 @@
                                         <form method="post" asp-page-handler="@(row.IsEnrolled ? "Drop" : "Enroll")" asp-route-id="@row.Subject.Id" class="inline_form">
                                             @if (row.IsEnrolled)
                                             {
-                                                <ui-button type="submit" variant="secondary" icon="x" data-confirm="Drop this subject?" data-confirm-action="Drop Subject">Drop</ui-button>
+                                                <ui-button type="submit" variant="danger" icon="x" class="btn_compact table_action" data-confirm="Drop this subject?" data-confirm-action="Drop Subject">Drop</ui-button>
                                             }
                                             else
                                             {
-                                                <ui-button type="submit" variant="primary" icon="plus">Enroll</ui-button>
+                                                <ui-button type="submit" variant="primary" icon="plus" class="btn_compact table_action">Enroll</ui-button>
                                             }
                                         </form>
                                     }

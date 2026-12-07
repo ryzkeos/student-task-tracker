@@ -97,11 +97,10 @@
                                 }
                                 else
                                 {
-                                    <form method="post" asp-page-handler="Grade" asp-route-id="@a.Id" asp-route-taskId="@task.Id" class="inline_form">
-                                        <div class="ui_field"><div class="ui_field_control">
-                                            <input class="ui_field_input" type="number" name="score" step="any" min="0" max="@a.MaxScore!.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" inputmode="decimal" value="@(task.Score is null ? "" : task.Score.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" aria-label="Score for @student.FullName" />
-                                        </div></div>
-                                        <ui-button type="submit" variant="ghost" icon="check" icon-only="true">Save Grade</ui-button>
+                                    <form method="post" asp-page-handler="Grade" asp-route-id="@a.Id" asp-route-taskId="@task.Id" class="score_form">
+                                        <input class="ui_field_input score_input" type="number" name="score" step="any" min="0" max="@a.MaxScore!.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" inputmode="decimal" value="@(task.Score is null ? "" : task.Score.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" aria-label="Score for @student.FullName" />
+                                        <span class="score_max">/ @Clock.Number(a.MaxScore)</span>
+                                        <ui-button type="submit" variant="secondary" icon="check" icon-only="true" class="btn_compact">Save Grade</ui-button>
                                     </form>
                                 }
                             </td>
