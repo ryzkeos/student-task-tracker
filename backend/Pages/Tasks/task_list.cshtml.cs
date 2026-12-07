@@ -21,6 +21,7 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
         public string? Status { get; set; }
         public int? SubjectId { get; set; }
         public string? Type { get; set; }
+        public string? Source { get; set; }
         public string? Sort { get; set; }
         public int PageNumber { get; set; } = 1;
     }
@@ -28,10 +29,17 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
     public List<TaskItem> Items { get; private set; } = new();
     public int TotalCount { get; private set; }
     public bool HasFilters => !string.IsNullOrWhiteSpace(Filter.Q) || !string.IsNullOrEmpty(Filter.Status)
-        || Filter.SubjectId is not null || !string.IsNullOrEmpty(Filter.Type);
+        || Filter.SubjectId is not null || !string.IsNullOrEmpty(Filter.Type) || !string.IsNullOrEmpty(Filter.Source);
     public List<SelectListItem> StatusOptions { get; } = SelectOptions.FromEnum<WorkStatus>(true, "Any Status");
     public List<SelectListItem> TypeOptions { get; } = SelectOptions.FromEnum<WorkType>(true, "Any Type");
     public List<SelectListItem> SubjectOptions { get; private set; } = new();
+    public List<SelectListItem> SourceOptions { get; } = new()
+    {
+        new("Any Source", ""),
+        new("My Own Tasks", "Personal"),
+        new("From Teachers", "Teacher"),
+        new("From Admin", "Admin")
+    };
     public List<SelectListItem> SortOptions { get; } = new()
     {
         new("Due Soonest", "due"),
@@ -57,6 +65,7 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
         if (!string.IsNullOrEmpty(q)) query = query.Where(t => EF.Functions.Like(t.Title, $"%{q}%") || (t.Description != null && EF.Functions.Like(t.Description, $"%{q}%")));
         if (Enum.TryParse<WorkStatus>(Filter.Status, out var status)) query = query.Where(t => t.Status == status);
         if (Enum.TryParse<WorkType>(Filter.Type, out var type)) query = query.Where(t => t.Type == type);
+        if (Enum.TryParse<TaskOrigin>(Filter.Source, out var source) && Enum.IsDefined(source)) query = query.Where(t => t.Origin == source);
         if (Filter.SubjectId is not null) query = query.Where(t => t.SubjectId == Filter.SubjectId);
 
         TotalCount = await query.CountAsync();
@@ -94,6 +103,11 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
             TempData["toast_kind"] = "error";
             TempData["toast"] = "That task was not found.";
         }
+        else if (!CanDelete(task))
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "Assigned tasks cannot be deleted. Ask the sender to cancel the assignment.";
+        }
         else
         {
             db.Tasks.Remove(task);
@@ -103,6 +117,22 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
         }
         return LocalRedirect(PageHelpers.BackTo(Request, "/tasks"));
     }
+
+    public static bool CanDelete(TaskItem task) => task.Origin == TaskOrigin.Personal || task.ClassAssignmentId is null;
+
+    public static string OriginLabel(TaskOrigin origin) => origin switch
+    {
+        TaskOrigin.Teacher => "Teacher",
+        TaskOrigin.Admin => "Admin",
+        _ => "Mine"
+    };
+
+    public static string OriginKind(TaskOrigin origin) => origin switch
+    {
+        TaskOrigin.Teacher => "info",
+        TaskOrigin.Admin => "warning",
+        _ => "neutral"
+    };
 
     public static string StatusKind(WorkStatus status) => status switch
     {
@@ -126,5 +156,5 @@ public class TaskListModel(AppDbContext db, TaskService tasks, ActivityLogger lo
     };
 
     public static string PagerQuery(TaskFilter filter, int page) =>
-        $"?Filter.PageNumber={page}&Filter.Q={Uri.EscapeDataString(filter.Q ?? "")}&Filter.Status={filter.Status}&Filter.Type={filter.Type}&Filter.SubjectId={filter.SubjectId}&Filter.Sort={filter.Sort}";
+        $"?Filter.PageNumber={page}&Filter.Q={Uri.EscapeDataString(filter.Q ?? "")}&Filter.Status={filter.Status}&Filter.Type={filter.Type}&Filter.Source={filter.Source}&Filter.SubjectId={filter.SubjectId}&Filter.Sort={filter.Sort}";
 }

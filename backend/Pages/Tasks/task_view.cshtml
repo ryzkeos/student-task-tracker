@@ -9,12 +9,12 @@
 <div class="page_stack">
     <ui-page-head title="@task.Title" subtitle="@(task.Subject is null ? "No subject" : $"{task.Subject.Code} {task.Subject.Name}")">
         <ui-button href="/tasks" variant="secondary" icon="back">Back</ui-button>
-        <ui-button href="/tasks/edit/@task.Id" variant="secondary" icon="edit" short-label="Edit">Edit Task</ui-button>
+        <ui-button href="/tasks/edit/@task.Id" variant="secondary" icon="edit" short-label="@(task.Origin == TaskOrigin.Personal ? "Edit" : "Plan")">@(task.Origin == TaskOrigin.Personal ? "Edit Task" : "My Plan")</ui-button>
     </ui-page-head>
 
-    @if (task.AssignedBy is not null)
+    @if (task.Origin != TaskOrigin.Personal)
     {
-        <div class="banner"><ui-icon name="send"></ui-icon><span>Assigned by @task.AssignedBy.FullName</span></div>
+        <div class="banner"><ui-icon name="send"></ui-icon><span>@(task.Origin == TaskOrigin.Admin ? "Assigned by an admin" : "Assigned by your teacher")@(task.AssignedBy is null ? "" : $": {task.AssignedBy.FullName}")</span></div>
     }
 
     <section class="card" aria-label="Instructions">
@@ -50,6 +50,10 @@
             @if (task.EstimatedMinutes is not null)
             {
                 <div class="detail_row"><dt>Estimated</dt><dd>@task.EstimatedMinutes minutes</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(task.Notes))
+            {
+                <div class="detail_row"><dt>My Notes</dt><dd style="white-space:pre-wrap">@task.Notes</dd></div>
             }
             @if (task.MaxScore is not null && task.ClassAssignmentId is not null)
             {

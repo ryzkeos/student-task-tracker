@@ -24,6 +24,7 @@
                 <ui-field asp-for="Filter.Status" label="Status" items="Model.StatusOptions" />
                 <ui-field asp-for="Filter.SubjectId" label="Subject" items="Model.SubjectOptions" />
                 <ui-field asp-for="Filter.Type" label="Type" items="Model.TypeOptions" />
+                <ui-field asp-for="Filter.Source" label="Source" items="Model.SourceOptions" />
                 <ui-field asp-for="Filter.Sort" label="Sort By" items="Model.SortOptions" />
             </div>
             <ui-row justify="evenly">
@@ -59,6 +60,7 @@
                         <th data-align="center" scope="col">Done</th>
                         <th scope="col">Title</th>
                         <th scope="col">Subject</th>
+                        <th data-align="center" scope="col">Source</th>
                         <th data-align="center" scope="col">Type</th>
                         <th data-align="center" scope="col">Priority</th>
                         <th data-align="center" scope="col">Status</th>
@@ -89,6 +91,7 @@
                                     <span>None</span>
                                 }
                             </td>
+                            <td data-align="center"><ui-chip kind="@TaskListModel.OriginKind(task.Origin)">@TaskListModel.OriginLabel(task.Origin)</ui-chip></td>
                             <td data-align="center">@SelectOptions.Humanize(task.Type.ToString())</td>
                             <td data-align="center"><ui-chip kind="@TaskListModel.PriorityKind(task.Priority)">@task.Priority.ToString()</ui-chip></td>
                             <td data-align="center"><ui-chip kind="@TaskListModel.StatusKind(task.Status)" icon="@TaskListModel.StatusIcon(task.Status)">@SelectOptions.Humanize(task.Status.ToString())</ui-chip></td>
@@ -101,10 +104,13 @@
                             </td>
                             <td data-align="center">
                                 <ui-row justify="evenly">
-                                    <ui-button href="/tasks/edit/@task.Id" variant="ghost" icon="edit" icon-only="true">Edit Task</ui-button>
-                                    <form method="post" asp-page-handler="Delete" asp-route-id="@task.Id" class="inline_form">
-                                        <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this task and its subtasks?" data-confirm-action="Delete Task">Delete Task</ui-button>
-                                    </form>
+                                    <ui-button href="/tasks/edit/@task.Id" variant="ghost" icon="edit" icon-only="true">@(task.Origin == TaskOrigin.Personal ? "Edit Task" : "My Plan")</ui-button>
+                                    @if (TaskListModel.CanDelete(task))
+                                    {
+                                        <form method="post" asp-page-handler="Delete" asp-route-id="@task.Id" class="inline_form">
+                                            <ui-button type="submit" variant="ghost" icon="trash" icon-only="true" data-confirm="Delete this task and its subtasks?" data-confirm-action="Delete Task">Delete Task</ui-button>
+                                        </form>
+                                    }
                                 </ui-row>
                             </td>
                         </tr>

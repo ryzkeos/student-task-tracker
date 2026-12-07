@@ -17,8 +17,15 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
     public TaskInput Input { get; set; } = new();
 
     [BindProperty]
+    public PlanInput Plan { get; set; } = new();
+
+    [BindProperty]
     public string? NewSubtask { get; set; }
 
+    public TaskItem? Assigned { get; private set; }
+    public bool IsAssigned => Assigned is not null;
+    public bool CanDelete { get; private set; } = true;
+    public bool StatusLocked { get; private set; }
     public int? TaskId { get; private set; }
     public string? AssignedByName { get; private set; }
     public List<SubtaskItem> Subtasks { get; private set; } = new();
@@ -53,6 +60,18 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         public int? EstimatedMinutes { get; set; }
     }
 
+    public class PlanInput
+    {
+        public WorkStatus Status { get; set; } = WorkStatus.Todo;
+        public DateTime? ReminderLocal { get; set; }
+
+        [Range(1, 10080, ErrorMessage = "Enter minutes from 1 to 10080.")]
+        public int? EstimatedMinutes { get; set; }
+
+        [StringLength(1000, ErrorMessage = "Use 1000 characters or less.")]
+        public string? Notes { get; set; }
+    }
+
     public async Task<IActionResult> OnGetAsync(int? id)
     {
         if (id is null)
@@ -66,8 +85,13 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         if (task is null) return NotFound();
 
         TaskId = task.Id;
-        AssignedByName = task.AssignedBy?.FullName;
+        ApplyOrigin(task);
         Subtasks = task.Subtasks.OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToList();
+        if (task.Origin != TaskOrigin.Personal)
+        {
+            Plan = PlanFor(task);
+            return Page();
+        }
         Input = new TaskInput
         {
             Title = task.Title,
@@ -92,8 +116,14 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         {
             task = await FindAsync(id.Value);
             if (task is null) return NotFound();
+            if (task.Origin != TaskOrigin.Personal)
+            {
+                TempData["toast_kind"] = "error";
+                TempData["toast"] = "This task was assigned to you. You can only update your own plan for it.";
+                return LocalRedirect($"/tasks/edit/{id}");
+            }
             TaskId = task.Id;
-            AssignedByName = task.AssignedBy?.FullName;
+            ApplyOrigin(task);
             Subtasks = task.Subtasks.OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToList();
         }
         await LoadOptionsAsync(task?.SubjectId);
@@ -110,7 +140,7 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         var now = clock.NowUtc;
         if (task is null)
         {
-            task = new TaskItem { OwnerId = User.Id(), CreatedAtUtc = now };
+            task = new TaskItem { OwnerId = User.Id(), CreatedAtUtc = now, Origin = TaskOrigin.Personal };
             db.Tasks.Add(task);
         }
 
@@ -132,10 +162,49 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         return LocalRedirect("/tasks");
     }
 
+    public async Task<IActionResult> OnPostPlanAsync(int id)
+    {
+        var stale = ModelState.Keys.Where(k => k != "Plan" && !k.StartsWith("Plan.")).ToList();
+        foreach (var key in stale) ModelState.Remove(key);
+
+        var task = await FindAsync(id);
+        if (task is null) return NotFound();
+        if (task.Origin == TaskOrigin.Personal) return LocalRedirect($"/tasks/edit/{id}");
+
+        TaskId = task.Id;
+        ApplyOrigin(task);
+        Subtasks = task.Subtasks.OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToList();
+
+        var reminder = Plan.ReminderLocal is null ? (DateTime?)null : clock.ToUtc(Plan.ReminderLocal.Value);
+        if (reminder is not null && reminder >= task.DueAtUtc)
+            ModelState.AddModelError("Plan.ReminderLocal", "Set the reminder before the due date.");
+        if (StatusLocked && Plan.Status != task.Status)
+            ModelState.AddModelError("Plan.Status", "This task was graded, so its status is locked.");
+        if (!Enum.IsDefined(Plan.Status))
+            ModelState.AddModelError("Plan.Status", "Pick a status from the list.");
+        if (!ModelState.IsValid) return Page();
+
+        task.ReminderAtUtc = reminder;
+        task.EstimatedMinutes = Plan.EstimatedMinutes;
+        task.Notes = PageHelpers.Clean(Plan.Notes);
+        tasks.Apply(task, Plan.Status);
+        task.UpdatedAtUtc = clock.NowUtc;
+        await db.SaveChangesAsync();
+        await logger.LogAsync(User.Id(), "Update", "Task", task.Id, task.Title);
+        TempData["toast"] = "Your plan was saved.";
+        return LocalRedirect($"/tasks/{id}");
+    }
+
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
         var task = await FindAsync(id);
         if (task is null) return NotFound();
+        if (task.Origin != TaskOrigin.Personal && task.ClassAssignmentId is not null)
+        {
+            TempData["toast_kind"] = "error";
+            TempData["toast"] = "Assigned tasks cannot be deleted. Ask the sender to cancel the assignment.";
+            return LocalRedirect($"/tasks/{id}");
+        }
         db.Tasks.Remove(task);
         await db.SaveChangesAsync();
         await logger.LogAsync(User.Id(), "Delete", "Task", id, task.Title);
@@ -191,10 +260,27 @@ public class TaskEditModel(AppDbContext db, TaskService tasks, AppClock clock, A
         return LocalRedirect($"/tasks/edit/{id}");
     }
 
+    private void ApplyOrigin(TaskItem task)
+    {
+        if (task.Origin == TaskOrigin.Personal) return;
+        Assigned = task;
+        AssignedByName = task.AssignedBy?.FullName;
+        CanDelete = task.ClassAssignmentId is null;
+        StatusLocked = task.Score is not null;
+    }
+
+    private PlanInput PlanFor(TaskItem task) => new()
+    {
+        Status = task.Status,
+        ReminderLocal = task.ReminderAtUtc is null ? null : clock.ToLocal(task.ReminderAtUtc.Value),
+        EstimatedMinutes = task.EstimatedMinutes,
+        Notes = task.Notes
+    };
+
     private Task<TaskItem?> FindAsync(int id)
     {
         var userId = User.Id();
-        return db.Tasks.Include(t => t.Subtasks).Include(t => t.AssignedBy)
+        return db.Tasks.Include(t => t.Subtasks).Include(t => t.AssignedBy).Include(t => t.Subject)
             .FirstOrDefaultAsync(t => t.Id == id && t.OwnerId == userId);
     }
 

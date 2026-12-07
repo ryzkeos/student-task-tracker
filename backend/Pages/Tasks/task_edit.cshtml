@@ -2,13 +2,15 @@
 @model TaskEditModel
 @{
     var editing = Model.TaskId is not null;
-    ViewData["Title"] = editing ? "Edit Task" : "Add Task";
+    var assigned = Model.IsAssigned;
+    var task = Model.Assigned;
+    ViewData["Title"] = assigned ? "My Plan" : editing ? "Edit Task" : "Add Task";
 }
 
 <div class="page_stack">
-    <ui-page-head title="@(editing ? "Edit Task" : "Add Task")" subtitle="@(editing ? "Update the details of this task." : "Write down a new task.")">
-        <ui-button href="/tasks" variant="secondary" icon="back">Back</ui-button>
-        @if (editing)
+    <ui-page-head title="@(assigned ? "My Plan" : editing ? "Edit Task" : "Add Task")" subtitle="@(assigned ? "This task was assigned to you. Update your progress, reminder and notes." : editing ? "Update the details of your task." : "Write down a new personal task.")">
+        <ui-button href="@(editing ? $"/tasks/{Model.TaskId}" : "/tasks")" variant="secondary" icon="back">Back</ui-button>
+        @if (editing && Model.CanDelete)
         {
             <form method="post" asp-page-handler="Delete" asp-route-id="@Model.TaskId" class="inline_form">
                 <ui-button type="submit" variant="danger" icon="trash" short-label="Delete" data-confirm="Delete this task and its subtasks?" data-confirm-action="Delete Task">Delete Task</ui-button>
@@ -16,33 +18,73 @@
         }
     </ui-page-head>
 
-    @if (Model.AssignedByName is not null)
+    @if (assigned && task is not null)
     {
-        <div class="banner"><ui-icon name="send"></ui-icon><span>Assigned by @Model.AssignedByName</span></div>
-    }
+        <div class="banner"><ui-icon name="send"></ui-icon><span>@(task.Origin == TaskOrigin.Admin ? "Assigned by an admin" : "Assigned by your teacher")@(Model.AssignedByName is null ? "" : $": {Model.AssignedByName}")</span></div>
 
-    <section class="card" aria-label="Task details">
-        <form method="post">
-            <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
-            <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="4" max-length="2000" />
-            <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
-            <div class="field_row">
-                <ui-field asp-for="Input.SubjectId" label="Subject" items="Model.SubjectOptions" />
-                <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
-                <ui-field asp-for="Input.Priority" label="Priority" items="Model.PriorityOptions" />
-                <ui-field asp-for="Input.Status" label="Status" items="Model.StatusOptions" />
-            </div>
-            <div class="field_row">
-                <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
-                <ui-date-time-field asp-for="Input.ReminderLocal" label="Reminder" default-time="09:00" />
-                <ui-field asp-for="Input.EstimatedMinutes" label="Estimated Minutes" type="number" min="1" max="10080" input-mode="numeric" />
-            </div>
-            <ui-row justify="evenly">
-                <ui-button href="/tasks" variant="secondary" icon="x">Cancel</ui-button>
-                <ui-button type="submit" variant="primary" icon="check">Save Task</ui-button>
-            </ui-row>
-        </form>
-    </section>
+        <section class="card" aria-label="Task details">
+            <ui-section-head title="@task.Title"><span>@SelectOptions.Humanize(task.Type.ToString())</span></ui-section-head>
+            @if (string.IsNullOrWhiteSpace(task.Description))
+            {
+                <p>No instructions were added.</p>
+            }
+            else
+            {
+                <p style="white-space:pre-wrap">@task.Description</p>
+            }
+            <dl class="detail_list">
+                <div class="detail_row"><dt>Subject</dt><dd>@(task.Subject is null ? "None" : $"{task.Subject.Code} {task.Subject.Name}")</dd></div>
+                <div class="detail_row"><dt>Due</dt><dd>@Clock.DateTimeText(task.DueAtUtc)</dd></div>
+                <div class="detail_row"><dt>Priority</dt><dd>@task.Priority.ToString()</dd></div>
+                @if (task.MaxScore is not null && task.ClassAssignmentId is not null)
+                {
+                    <div class="detail_row"><dt>Score</dt><dd>@(task.Score is null ? "Not graded" : Clock.Number(task.Score)) of @Clock.Number(task.MaxScore)</dd></div>
+                }
+            </dl>
+            <p class="line_item_meta">The sender controls the title, instructions, subject, priority and due date.</p>
+        </section>
+
+        <section class="card" aria-label="My plan">
+            <ui-section-head title="My Plan"><span>Only you can see this</span></ui-section-head>
+            <form method="post" asp-page-handler="Plan" asp-route-id="@Model.TaskId">
+                <div class="field_row">
+                    <ui-field asp-for="Plan.Status" label="Status" items="Model.StatusOptions" />
+                    <ui-field asp-for="Plan.EstimatedMinutes" label="Estimated Minutes" type="number" min="1" max="10080" input-mode="numeric" />
+                </div>
+                <ui-date-time-field asp-for="Plan.ReminderLocal" label="Reminder" default-time="09:00" />
+                <ui-field asp-for="Plan.Notes" label="My Notes" type="textarea" rows="4" max-length="1000" />
+                <ui-row justify="evenly">
+                    <ui-button href="/tasks/@Model.TaskId" variant="secondary" icon="x">Cancel</ui-button>
+                    <ui-button type="submit" variant="primary" icon="check">Save My Plan</ui-button>
+                </ui-row>
+            </form>
+        </section>
+    }
+    else
+    {
+        <section class="card" aria-label="Task details">
+            <form method="post">
+                <ui-field asp-for="Input.Title" label="Title" required="true" max-length="160" />
+                <ui-field asp-for="Input.Description" label="Description" type="textarea" rows="4" max-length="2000" />
+                <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
+                <div class="field_row">
+                    <ui-field asp-for="Input.SubjectId" label="Subject" items="Model.SubjectOptions" />
+                    <ui-field asp-for="Input.Type" label="Type" items="Model.TypeOptions" />
+                    <ui-field asp-for="Input.Priority" label="Priority" items="Model.PriorityOptions" />
+                    <ui-field asp-for="Input.Status" label="Status" items="Model.StatusOptions" />
+                </div>
+                <div class="field_row">
+                    <ui-date-time-field asp-for="Input.DueLocal" label="Due" required="true" default-time="23:59" />
+                    <ui-date-time-field asp-for="Input.ReminderLocal" label="Reminder" default-time="09:00" />
+                    <ui-field asp-for="Input.EstimatedMinutes" label="Estimated Minutes" type="number" min="1" max="10080" input-mode="numeric" />
+                </div>
+                <ui-row justify="evenly">
+                    <ui-button href="@(editing ? $"/tasks/{Model.TaskId}" : "/tasks")" variant="secondary" icon="x">Cancel</ui-button>
+                    <ui-button type="submit" variant="primary" icon="check">Save Task</ui-button>
+                </ui-row>
+            </form>
+        </section>
+    }
 
     @if (editing)
     {
