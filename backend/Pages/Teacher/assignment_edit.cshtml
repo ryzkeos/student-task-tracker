@@ -35,36 +35,38 @@
 
     <section class="card" aria-label="Files">
         <ui-section-head title="Files"><span>@Model.Materials.Count of @TaskService.MaxMaterials</span></ui-section-head>
-        @if (Model.Materials.Count == 0)
-        {
-            <p>No files yet. Recipients can open the files you add.</p>
-        }
-        else
-        {
-            <div class="line_list">
-                @foreach (var file in Model.Materials)
-                {
-                    <div class="line_item">
-                        <span class="line_item_text" title="@file.OriginalName"><a href="/media/files/@file.Id" target="_blank" rel="noopener noreferrer">@file.OriginalName</a> <span class="line_item_meta">@FileService.FormatSize(file.Size)</span></span>
-                        <form method="post" asp-page-handler="RemoveFile" asp-route-id="@Model.AssignmentId" asp-route-fileId="@file.Id" class="inline_form">
-                            <ui-button type="submit" variant="ghost" icon="trash" icon-only="true">Remove File</ui-button>
-                        </form>
-                    </div>
-                }
-            </div>
-        }
-        @if (Model.CanAddMaterial)
-        {
-            <form method="post" asp-page-handler="Upload" asp-route-id="@Model.AssignmentId" enctype="multipart/form-data">
-                <div class="file_pick">
-                    <label for="material_file">Add A File</label>
-                    <input id="material_file" type="file" name="file" accept="@FileService.Accept" required />
-                    <p class="line_item_meta">@FileService.Hint</p>
+        <div class="slot_meter" style="--fill:@(Model.Materials.Count * 100 / TaskService.MaxMaterials)%"><span></span></div>
+        <div class="file_panel">
+            @if (Model.Materials.Count == 0)
+            {
+                <ui-empty-state icon="inbox" title="No Files Yet" body="Recipients can open the files you add."></ui-empty-state>
+            }
+            else
+            {
+                <div class="file_stack">
+                    @foreach (var file in Model.Materials)
+                    {
+                        <ui-file-item href="/media/files/@file.Id" name="@file.OriginalName" meta="@FileService.FormatSize(file.Size)">
+                            <form method="post" asp-page-handler="RemoveFile" asp-route-id="@Model.AssignmentId" asp-route-fileId="@file.Id" class="inline_form">
+                                <ui-button type="submit" variant="ghost" icon="trash" icon-only="true">Remove File</ui-button>
+                            </form>
+                        </ui-file-item>
+                    }
                 </div>
-                <ui-row justify="evenly">
-                    <ui-button type="submit" variant="primary" icon="send">Upload File</ui-button>
-                </ui-row>
-            </form>
-        }
+            }
+            @if (Model.CanAddMaterial)
+            {
+                <form method="post" asp-page-handler="Upload" asp-route-id="@Model.AssignmentId" enctype="multipart/form-data" class="upload_form">
+                    <ui-file-drop id="material_file" name="file" title="Add A File" hint="@FileService.Hint" accept="@FileService.Accept"></ui-file-drop>
+                    <ui-row justify="evenly">
+                        <ui-button type="submit" variant="primary" icon="upload">Upload File</ui-button>
+                    </ui-row>
+                </form>
+            }
+            else
+            {
+                <p class="line_item_meta">File limit reached. Remove a file to add another.</p>
+            }
+        </div>
     </section>
 </div>

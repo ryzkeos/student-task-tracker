@@ -326,4 +326,71 @@
       } catch (error) { }
     }
   });
+  (function file_drop() {
+    function format_size(bytes) {
+      if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+      return Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
+    function drop_of(target) {
+      return target && target.closest ? target.closest("[data-file-drop]") : null;
+    }
+
+    function sync(drop) {
+      var input = qs('input[type="file"]', drop);
+      var name = qs("[data-file-name]", drop);
+      var file = input && input.files && input.files[0];
+      drop.classList.toggle("has_file", !!file);
+      if (name) {
+        name.hidden = !file;
+        name.textContent = file ? file.name + " (" + format_size(file.size) + ")" : "";
+      }
+      var submit = input && input.form ? qs('button[type="submit"]', input.form) : null;
+      if (submit) submit.disabled = !file;
+    }
+
+    qsa("[data-file-drop]").forEach(sync);
+
+    document.addEventListener("change", function (event) {
+      var drop = drop_of(event.target);
+      if (drop) sync(drop);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      var area = event.target.closest ? event.target.closest(".file_drop_area") : null;
+      if (!area) return;
+      event.preventDefault();
+      area.click();
+    });
+
+    ["dragenter", "dragover"].forEach(function (type) {
+      document.addEventListener(type, function (event) {
+        var drop = drop_of(event.target);
+        if (!drop) return;
+        event.preventDefault();
+        drop.classList.add("is_over");
+      });
+    });
+
+    document.addEventListener("dragleave", function (event) {
+      var drop = drop_of(event.target);
+      if (drop && !drop.contains(event.relatedTarget)) drop.classList.remove("is_over");
+    });
+
+    document.addEventListener("drop", function (event) {
+      var drop = drop_of(event.target);
+      if (!drop) return;
+      event.preventDefault();
+      drop.classList.remove("is_over");
+      var input = qs('input[type="file"]', drop);
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (!input || !files || files.length === 0) return;
+      var transfer = new DataTransfer();
+      transfer.items.add(files[0]);
+      input.files = transfer.files;
+      sync(drop);
+    });
+  })();
+
 })();
