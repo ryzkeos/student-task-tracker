@@ -28,9 +28,7 @@
                 <ui-field asp-for="Input.Description" label="Instructions" type="textarea" rows="4" max-length="2000" />
                 <ui-field asp-for="Input.LinkUrl" label="Link" max-length="500" />
                 <div class="file_pick">
-                    <label for="attachment_file">Attach A File</label>
-                    <input id="attachment_file" type="file" name="Attachment" accept="@FileService.Accept" />
-                    <p class="line_item_meta">@FileService.Hint</p>
+                    <ui-file-drop id="attachment_file" name="Attachment" title="Attach A File" hint="@FileService.Hint" accept="@FileService.Accept" optional="true"></ui-file-drop>
                     <span asp-validation-for="Attachment" class="ui_field_error"></span>
                 </div>
                 <div class="field_row">

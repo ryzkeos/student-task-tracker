@@ -345,8 +345,10 @@
         name.hidden = !file;
         name.textContent = file ? file.name + " (" + format_size(file.size) + ")" : "";
       }
+      var clear = qs("[data-file-clear]", drop);
+      if (clear) clear.hidden = !file;
       var submit = input && input.form ? qs('button[type="submit"]', input.form) : null;
-      if (submit) submit.disabled = !file;
+      if (submit && !drop.hasAttribute("data-file-optional")) submit.disabled = !file;
     }
 
     qsa("[data-file-drop]").forEach(sync);
@@ -354,6 +356,15 @@
     document.addEventListener("change", function (event) {
       var drop = drop_of(event.target);
       if (drop) sync(drop);
+    });
+
+    document.addEventListener("click", function (event) {
+      var clear = event.target.closest ? event.target.closest("[data-file-clear]") : null;
+      var drop = clear ? drop_of(clear) : null;
+      if (!drop) return;
+      var input = qs('input[type="file"]', drop);
+      if (input) input.value = "";
+      sync(drop);
     });
 
     document.addEventListener("keydown", function (event) {
